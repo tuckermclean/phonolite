@@ -134,7 +134,7 @@ real time, and races show only under load. Needs `mpg123` (which brings
 ## Building a node
 
 - **Building.** Build a node with `/noodlebot:node <ID>`. The role guard reads `.noodlebot/roles.yaml`, which adds
-  the decoder's test modules and the fixture generators to its default test paths.
+  the decoder's test modules, the fixture generators and `tools/mpeg-tables.py` to its default test paths.
 - **Authority order.** `SPEC.md`, then `docs/graph.yaml`, then the node spec `nodes/<ID>-<name>.md`, then this
   file. When two disagree, the earlier one wins and the later one is fixed by a spec PR.
 - **Roles.** The plugin's tester writes the failing tests, the implementer makes them pass, the reviewer judges
@@ -146,20 +146,22 @@ real time, and races show only under load. Needs `mpg123` (which brings
   checkout of protolith's main branch at `../protolith` (a symlink to one is enough), as CI checks it out beside
   this repository, and removes the symlink afterwards.
 - **Gate command.** `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --workspace` runs the whole
-  suite (needs `mpg123` and `xvfb`); it runs in CI on the PR (`.github/workflows/ci.yml`, the `gate` job's test
-  step, on stable and on 1.75). Its failure lines are libtest's `test <name> ... FAILED`, doctests included, which
-  the graph's `fail_pattern` matches.
+  suite (needs `mpg123` and `xvfb`); it runs in CI on the PR (`.github/workflows/ci.yml`, the `cargo test
+  --workspace` line of the `gate` job's run step, on stable and on 1.75). Its failure lines are libtest's
+  `test <name> ... FAILED`, doctests included, which the graph's `fail_pattern` matches.
 - **CI's output.** Every line of a fetched CI job log starts with a timestamp (`^\S+Z `), and the first line with
   a byte-order mark; colour escape codes (`\x1b\[[0-9;]*m`) may appear too. `fail_pattern` matches a line once
   these are stripped. libtest colours its output only on a terminal, so CI's test lines carry no colour today.
 - **Quick gate.** In a session, run locally the same runner with a test-name filter, since `cargo test` takes no
   list of files: `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --workspace -- <module>::` for
   each module a change touches, using the path libtest prints (`zip::`, `app::pl_pane::`, `skin::`), plus the red
-  targets; `-p phonolite-mpeg` for the decoder crate (its `tests::` filter would also match every other module);
-  and `--test xvfb` (or `--test <file>` for a new `tests/<file>.rs`) when `src/app/` changes. It prints the same
-  `test <name> ... FAILED` lines. In a session it stands in for the test runs of the gate above (the two
-  `cargo test` lines and the stress loop); its other lines still run before every commit where the machine can
-  (fmt, clippy, doc; `tools/build-i486.sh` needs podman and the builder image), and CI runs all of them.
+  targets; for the decoder crate,
+  `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg -- <filter>` (its `tests::`
+  filter would match every other module under `--workspace`); and `--test xvfb` (or `--test <file>` for a new
+  `tests/<file>.rs`) when `src/app/` changes. It prints the same `test <name> ... FAILED` lines. In a session it
+  stands in for the test runs of the gate above (the two `cargo test` lines and the stress loop); its other lines
+  still run before every commit where the machine can (fmt, clippy, doc; `tools/build-i486.sh` needs podman and
+  the builder image), and CI runs all of them.
 - **Bounded workers.** The test runner's bounded-worker flags are cargo's `-j <N>` (build jobs) and libtest's
   `-- --test-threads=<N>`. A session's local runs use at most two (`-j 2 ... -- --test-threads=2`); CI's stress
   loop runs with `--test-threads=16` on purpose.
@@ -168,20 +170,25 @@ real time, and races show only under load. Needs `mpg123` (which brings
   node removes it from the list in its own PR.
 - **Owns.** A node changes only the files it owns (its `owns` globs) and its direct deps' files, and places every
   file it adds where the graph's globs cover it.
-- **Red target.** A command that exits non-zero before the node's change and 0 after, normally
-  `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --workspace -- --exact <module>::tests::<name>`
-  for each of the node's new tests. A filter that matches no test passes (`running 0 tests`), so the evidence
-  shows the test's own `test <name> ... ok` line after and its `FAILED` line (or the compile error) before.
+- **Red target.** A command that exits non-zero before the node's change and 0 after,
+  normally, for each of the node's new tests: one in `tests/<topic>.rs`,
+  `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --test <topic> -- --exact <name>`; one in
+  `mpeg/src/tests.rs`,
+  `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::<name>`.
+  A filter that matches no test passes (`running 0 tests`), so the evidence shows the test's own
+  `test <name> ... ok` line after and its `FAILED` line (or the compile error) before.
 - **Tests and fixtures.** Most tests are inline `#[cfg(test)] mod tests` blocks in `src/`; the role guard does not
   treat those files as tests, so a tester adds new tests in `tests/<topic>.rs` (every module is public) or in
   `mpeg/src/tests.rs`, and an implementer never weakens an inline test. `tests/xvfb.rs` runs the app end to end on
-  Xvfb. Fixtures in `tests/data/` are generated by `tools/fixtures.py` and `tools/mpeg-*`; `mpeg/src/testsignal.rs`
-  encodes test signals. No fixture is copied skin art. `Cargo.lock` and `third_party/` are never edited by hand.
+  Xvfb. Fixtures in `tests/data/` are generated by `tools/fixtures.py`, `tools/mpeg-fixtures.sh` and
+  `tools/mpeg-signals.py`; `mpeg/src/testsignal.rs` encodes test signals. `tools/mpeg-tables.py` generates the
+  decoder's own `mpeg/src/tables.rs`, not a fixture, but the `tools/mpeg-*` test glob makes it a test path too, so
+  only a tester changes it. No fixture is copied skin art. `Cargo.lock` and `third_party/` are never edited by hand.
 - **Spec files:** `SPEC.md`, `docs/graph.yaml`, `nodes/` (a trailing slash marks a folder); a spec PR changes only these.
 - **Porting rules.** None beyond the tests: the built-in decoder, ported from minimp3, is held by its tests to
   within one least significant bit of mpg123's decode of `tests/data/mpeg/`.
 - **CI evidence.** In the node's PR, record the CI workflow run on the PR's head commit: the `gate (stable)` and
-  `gate (1.75)` jobs (fmt, clippy, doc, the test step's result lines, the stress loop) and the `i486` job (the
-  binary's size against its budget), plus the red target's output before and after. A node that touches
-  `src/app/snap.rs` or how windows are made, moved or shown records `tools/check-windows.sh`'s result; one that
-  touches `src/pulse.rs` records `tools/check-pulse.sh`'s, or says why it could not run.
+  `gate (1.75)` jobs (fmt, clippy, doc, the result lines of the run step's `cargo test --workspace`, the stress
+  loop) and the `i486` job (the binary's size against its budget), plus the red target's output before and after.
+  A node that touches `src/app/snap.rs` or how windows are made, moved or shown records `tools/check-windows.sh`'s
+  result; one that touches `src/pulse.rs` records `tools/check-pulse.sh`'s, or says why it could not run.
