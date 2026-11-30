@@ -25,7 +25,8 @@ it as `phonolite::mpeg` and its `testsignal` module as `phonolite::testsignal`.
 - `mpeg/src/testsignal.rs` (public but `#[doc(hidden)]`): a minimal MPEG-1 Layer I encoder for tests. `tone` and
   `tones` put a tone in one subband per channel (48 kHz, 384 kbit/s, 384-byte frames of 384 samples; subband `k`
   decodes to `(2k + 1) · 48000 / 128` Hz), and `id3v2` builds an ID3v2.4 tag with UTF-8 text frames.
-- `mpeg/src/tests.rs`: the crate's tests against mpg123.
+- `mpeg/src/tests.rs`: the crate's tests: its decode against mpg123's on every fixture, frame facts, the equalizer
+  and the damage fuzz.
 - `mpeg/examples/bench.rs`: decodes a file N times and prints the speed as a multiple of real time.
 - `mpeg/Cargo.toml`, `mpeg/LICENSE-MIT`, `mpeg/LICENSE-APACHE`: the crate's manifest (Rust 1.75, MIT or
   Apache-2.0; minimp3 itself is CC0, in `third_party/minimp3/`, out of scope) and its licences.
@@ -42,8 +43,8 @@ Existing: `mpeg/src/tests.rs` (`tests::matches_mpg123_on_every_fixture`, `tests:
 `testsignal::tests::silence_allocates_nothing`, `testsignal::tests::id3v2_layout`), run with
 `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg`. The comparison with mpg123
 needs `mpg123` installed (with `PHONOLITE_REQUIRE_MPG123=1` its absence fails the test instead of skipping it).
-`oss::tests::no_unsafe_anywhere_else` in `src/oss.rs` scans `mpeg/src/` for the word `unsafe`. D02's tests and
-the player's tests decode these fixtures too.
+`oss::tests::no_unsafe_anywhere_else` in `src/oss.rs` scans `mpeg/src/` for the word `unsafe`. D02's tests decode
+these fixtures too; the player's tests use `testsignal` tones instead.
 
 ## Changes
 
@@ -51,19 +52,20 @@ none: imported
 
 ## Gate
 
-- **D01-AC-1** — Each of the twelve fixtures in `tests/data/mpeg/` (Layer III at MPEG-1, 2 and 2.5, mono, stereo and joint stereo, CBR and VBR; Layer II at MPEG-1 and 2, mono and stereo) decodes with `decode_all` to samples within one least significant bit of mpg123's decode of the same file, once the output is aligned by skipping at most two leading frames (a LAME Info frame mpg123 skips and a plain decoder plays as silence), covering all but at most two frames of mpg123's output. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::matches_mpg123_on_every_fixture` passes.
+- **D01-AC-1** — Each of the twelve fixtures in `tests/data/mpeg/` (Layer III at MPEG-1, 2 and 2.5, mono, stereo and joint stereo, CBR and VBR; Layer II at MPEG-1 and 2, mono and stereo) decodes with `decode_all` to samples within one least significant bit of mpg123's decode of the same file, once the output is aligned by skipping at most two leading blocks of 1152 samples per channel (a LAME Info frame mpg123 skips and a plain decoder plays as silence), covering all but at most two such blocks of mpg123's output (a block is one Layer II or MPEG-1 Layer III frame, and two MPEG-2 or 2.5 Layer III frames). *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::matches_mpg123_on_every_fixture` passes.
 - **D01-AC-2** — `decode_all` reports the last frame's layer, rate, channels and bitrate (Layer III MPEG-2.5: 8000 Hz, mono, 16 kbit/s; Layer II: 44100 Hz, stereo, 192 kbit/s; a generated Layer I tone: 48000 Hz, stereo), a Layer I frame decodes to 384 samples per channel, and `header_facts` gives a Layer I header's frame length, samples, rate and bitrate (384 bytes, 384, 48000 Hz, 384 kbit/s). *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::frame_facts` passes.
-- **D01-AC-3** — `Decoder::eq` scales each subband per channel before synthesis: on a Layer I tone, a gain of 0.5 on its subband halves the left channel's peak (within 1 %) and a gain of 0 silences the right channel. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::the_equalizer_scales_subbands` passes.
-- **D01-AC-4** — Damaged input never panics: every fixture with bytes flipped and cut short (40 rounds each), an empty input, a lone header and 5000 bytes of `0xff` decode without a panic. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::damage_never_panics` passes.
-- **D01-AC-5** — `testsignal::tone` writes 384-byte frames with the Layer I header `FF FF C4 00`, one every 8 ms (13 frames for 0.1 s), a tone in subband `k` is at `(2k + 1) · 48000 / 128` Hz, and a silent tone allocates no bits (every byte after the header is zero). *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- testsignal::tests::frames_are_384_bytes_with_a_layer_one_header testsignal::tests::silence_allocates_nothing` passes both.
-- **D01-AC-6** — `testsignal::id3v2` writes an ID3v2.4 header with a synchsafe size and text frames with synchsafe sizes, encoding 3 (UTF-8). *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact testsignal::tests::id3v2_layout` passes.
-- **D01-AC-7** — No file in `mpeg/src/` contains the word `unsafe` outside a lint setting. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact oss::tests::no_unsafe_anywhere_else` passes.
+- **D01-AC-3** — `Decoder::eq` scales each subband per channel before synthesis: on a Layer I tone, a gain of 0.5 on its subband makes the left channel's peak half the flat decode's (the ratio within 0.01 of 0.5) and a gain of 0 silences the right channel. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::the_equalizer_scales_subbands` passes.
+- **D01-AC-4** — Damaged input never panics: every fixture with bytes flipped and cut short (40 rounds each), an empty input, the first three bytes of a header (`FF FB 90`) and 5000 bytes of `0xff` decode without a panic. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact tests::damage_never_panics` passes.
+- **D01-AC-5** — `testsignal::tone` writes 384-byte frames with the Layer I header `FF FF C4 00`, one every 8 ms (13 frames for 0.1 s), `Tone::frequency` gives `(2k + 1) · 48000 / 128` Hz for subband `k` (375 Hz for 0, 1875 Hz for 2), and a silent tone allocates no bits (every byte after the header is zero). *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact testsignal::tests::frames_are_384_bytes_with_a_layer_one_header testsignal::tests::silence_allocates_nothing` passes both.
+- **D01-AC-6** — `testsignal::id3v2(&[("TIT2", "Hé")])` writes exactly an ID3v2.4 header (`ID3`, version 4.0, no flags, size 14) and one text frame (`TIT2`, size 4, no flags, encoding 3, then the UTF-8 bytes of `Hé`), and `synchsafe(200)` is `[0, 0, 1, 72]`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite-mpeg --lib -- --exact testsignal::tests::id3v2_layout` passes.
+- **D01-AC-7** — No file in `mpeg/src/` contains the word `unsafe` on a line that does not name `unsafe_code`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact oss::tests::no_unsafe_anywhere_else` passes.
 - **D01-AC-8** — Intensity stereo (MPEG-1 and MPEG-2), free-format streams, CRC-protected frames and Layer II joint stereo decode as minimp3 decodes them; no fixture uses them. *Verify:* unpinned.
 - **D01-AC-9** — `Decoder::reset` forgets the overlap, filter bank and bit reservoir, so the frame after a seek decodes afresh; a frame whose header differs from the last makes the decoder search and resync. *Verify:* unpinned.
 - **D01-AC-10** — The corrupt-input guards in Layer III's scalefactor and Huffman decoding (the scalefactor count and index bounds, the end of the band table, the output bound) each keep a damaged frame from panicking. *Verify:* unpinned (`tests::damage_never_panics` kept passing with any one of three of these guards removed, and with a panic put in the band-table and output-bound branches: its fuzz does not reach them).
 - **D01-AC-11** — `mpeg/src/tables.rs` is exactly `tools/mpeg-tables.py`'s output for the `minimp3.h` whose sha256 its header gives. *Verify:* unpinned.
 - **D01-AC-12** — `is_header` accepts a valid 4-byte MPEG audio header and rejects others, and `header_facts` gives `None` for a free-format header. *Verify:* unpinned.
 - **D01-AC-13** — `cargo run --release -p phonolite-mpeg --example bench -- FILE [N]` prints the seconds of audio decoded, the time taken and the speed as a multiple of real time. *Verify:* unpinned.
+- **D01-AC-14** — A `testsignal` tone in subband `k` decodes to a sine at `(2k + 1) · 48000 / 128` Hz, and `testsignal::id3v2` writes the tag's size and each frame's size synchsafe, so sizes of 128 bytes or more come out right. *Verify:* unpinned (`testsignal::tests::frames_are_384_bytes_with_a_layer_one_header` checks only `Tone::frequency`'s arithmetic, and the sizes in `testsignal::tests::id3v2_layout` are below 128, where synchsafe and plain sizes are the same bytes).
 
 ## Risks
 
@@ -72,8 +74,9 @@ none: imported
   versions, so regenerated fixtures may differ; the test compares against whatever is there.
 - Layer I is checked only through the generated tones (sample counts, peaks), not against mpg123; Layer I,
   intensity stereo and free format have no fixture.
-- The damage test is a fixed pseudo-random fuzz: it reaches the resync paths (a panic there fails it) but not
-  Layer III's corrupt-data branches, so a guard there can be lost without a failing test.
+- The damage test is a fixed pseudo-random fuzz: it reaches the resync paths and Layer III's side-info and
+  bit-reservoir checks (a panic there fails it), but not the guards in Layer III's scalefactor and Huffman decoding
+  (AC-10), so one of those can be lost without a failing test.
 - `mpeg/src/tests.rs` and `mpeg/src/testsignal.rs` are test paths for the role guard (`.noodlebot/roles.yaml`),
   and `tests/data/mpeg/` is under its default `**/tests/**`: only a tester changes them. `tables.rs` is generated
   by `tools/mpeg-tables.py`, which is also a test path.
