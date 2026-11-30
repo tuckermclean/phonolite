@@ -8,9 +8,6 @@ out_of_scope:
   - {glob: "third_party/", reason: "the upstream minimp3 licence and notice, kept verbatim"}
 adoption:
   areas:
-    - name: audio
-      globs: ["src/audio.rs", "src/engine.rs", "src/remote.rs", "src/player.rs", "src/eq.rs", "src/oss.rs",
-              "src/pulse.rs", "examples/"]
     - name: formats
       globs: ["src/inflate.rs", "src/zip.rs", "src/playlist.rs", "src/config.rs", "src/num.rs",
               "tests/data/*.deflate", "tests/data/skin.zip"]
@@ -33,3 +30,52 @@ nodes:
     status: imported
     owns: ["src/builtin.rs"]
     summary: "The built-in decoder as an engine: probes ID3v1/ID3v2 and Xing/Info headers, decodes on a thread to stereo s16 at the session rate (resampling linearly), seeks, takes EQ commands, and speaks mpg123's remote messages."
+  - id: A01
+    name: remote-protocol
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/remote.rs"]
+    summary: "mpg123's remote protocol as text: the lines it prints parsed into messages (state, stream format, progress, tags with ID3v1's fixed byte widths, ICY metadata, errors) and the commands it reads rendered as lines."
+  - id: A02
+    name: mpg123-engine
+    deps: [A01, D01]
+    track: done
+    status: imported
+    owns: ["src/engine.rs"]
+    summary: "mpg123 as the decoder, one process per track in remote mode: replies on stderr read on a thread as messages, raw stereo s16 at the session rate on stdout, commands on stdin, kill and finish."
+  - id: A03
+    name: equalizer
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/eq.rs"]
+    summary: "The 10-band equalizer mapped onto the decoder's 32 subbands (shared low subband, log-frequency interpolation, following the rate), its linear factors with preamp and balance, and the built-in presets."
+  - id: A04
+    name: oss-output
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/oss.rs"]
+    summary: "Direct output to an OSS device through the repository's only unsafe code (five ioctls): fragments, 16-bit stereo and the rate configured or refused with a reason, reset on cut-off; and the test that keeps unsafe out of every other file."
+  - id: A05
+    name: pulse-client
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/pulse.rs", "examples/"]
+    summary: "A PulseAudio native-protocol client in safe Rust (version 13, no shared memory): tagstructs, finding the server, the cookie handshake, one playback stream with credit flow control and drain, and the pulse-tone example."
+  - id: A06
+    name: audio-pump
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/audio.rs"]
+    summary: "The pump between decoders and sink: writes paced to LEAD ahead of the play clock, gapless queued sources, pause that rewinds to what was heard, flush, per-channel gain, a one-second history for the visualizer, and sink failure reports."
+  - id: A07
+    name: player
+    deps: [A01, A02, A03, A04, A05, A06, D01, D02]
+    track: done
+    status: imported
+    owns: ["src/player.rs"]
+    summary: "Playback on top: one decoder per track (mpg123 or built-in) into the pump, output choice and fallback (Pulse, out123, pacat, aplay, /dev/dsp), tags, volume, balance and equalizer, pause, seek, position, gapless NeedNext and the updates the app reacts to."
