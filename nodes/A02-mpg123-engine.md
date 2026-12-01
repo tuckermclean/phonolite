@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A01, D01 | A07 | S |
+| done | A01, A06, D01 | A07, D02 | S |
 
 **Owns:** `src/engine.rs`
 
@@ -28,7 +28,9 @@ Imported from the code. `src/engine.rs` (the `engine` module) runs mpg123 as the
 
 Its test module also holds helpers other modules' tests use: `have_mpg123` (panics when
 `PHONOLITE_REQUIRE_MPG123` is set and mpg123 cannot run), `scratch` (a temporary directory per test) and
-`wait_for`. D02's and A07's tests use them; `notify`'s type `Notify` is D02's too.
+`wait_for`. D02's tests use `scratch`, A07's use `have_mpg123` and `scratch`, and only this module uses `wait_for`.
+`notify`'s type `Notify` is D02's too, so D02 depends on A02; A02's default rate is A06's `audio::RATE`, so A02
+depends on A06.
 
 ## Tests
 

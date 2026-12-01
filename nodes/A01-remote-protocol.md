@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A02, A07 | S |
+| done | none | A02, A07, D02 | S |
 
 **Owns:** `src/remote.rs`
 
@@ -22,7 +22,8 @@ into a `Message`, and `Command::line` renders the commands it reads.
   30, then the genre's name), each field trimmed, a cut inside a character moved past it, sent as one
   `Tag("id3v1", …)` with the fields joined by U+001F and split back by `id3v1_fields`; `ICY-NAME:`, `ICY-URL:`
   and `ICY-META: StreamTitle='…'` are the `icy-name`, `icy-url` and `stream-title` tags; `@I {` and `@I }` are
-  `Other`; any other `@I` line is `Name` (a file with no tags, named after the file).
+  `Other`, and so are an `ID3v2.`/`ID3.` line without a colon and an `ICY-META:` line without `StreamTitle='`;
+  an `@I` line with none of these prefixes is `Name` (a file with no tags, named after the file).
 - **`StreamInfo::samples_per_frame`**: 384 for Layer I, 576 for Layer III of MPEG-2 and 2.5, else 1152.
 - **Commands**: `LOAD`, `LOADPAUSED`, `PAUSE`, `STOP`, `JUMP <s>s` (three decimals), `VOLUME <percent>` (one
   decimal), `EQ <channel> <subband> <factor>` (four decimals), `SILENCE`, `PROGRESS`, `QUIT`, each ending in a
@@ -46,12 +47,12 @@ none: imported
 ## Gate
 
 - **A01-AC-1** — `parse` reads `@R MPG123 …` as `Ready` with the rest of the line, `@P 0`, `@P 1`, `@P 2` and `@P 3` (a trailing newline trimmed) as `State` `Stopped`, `Paused`, `Playing` and `Ended`, `@J 250` as `Jumped(250)`, `@V 50.000000%` as `Volume(50.0)` and `@E <text>` as `Error(<text>)`; `@P 9`, a bare `@`, a line without `@` and an empty line are `Other` with the line. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::ready_state_jump_volume_error` passes.
-- **A01-AC-2** — An `@S` line gives the version, layer, rate, mode, channels (7th field), bitrate (11th field) and VBR flag (a 13th field other than `0`); `samples_per_frame` is 1152 for MPEG-1 Layer III, 576 for MPEG-2 Layer III and 384 for Layer I; an `@S` line of fewer than 11 fields is `Other`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::stream_info` passes.
-- **A01-AC-3** — An `@F` line of four fields gives frames done and left and seconds done and left; one of three fields, or with a field that is not a number, is `Other`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::progress` passes.
-- **A01-AC-4** — `@I ID3v2.<key>:<value>` and `@I ID3.<key>:<value>` give `Tag(<key>, <value>)` with the value taken after the first colon (so it may hold colons); `@I ICY-NAME:` and `@I ICY-URL:` give the trimmed `icy-name` and `icy-url` tags; `@I ICY-META: StreamTitle='…'` gives `stream-title`, the text up to `';` or, without one, up to the closing quote; `@I {` and `@I }` are `Other`; any other `@I` line is `Name`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::tags` passes.
+- **A01-AC-2** — An `@S` line gives the version, layer, rate, mode, channels (7th field), bitrate (11th field) and VBR flag (a 13th field other than `0`); `samples_per_frame` is 1152 for MPEG-1 Layer III, 576 for MPEG-2 Layer III and 384 for Layer I; `@S 1.0 3 x` (a rate that is not a number) is `Other`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::stream_info` passes.
+- **A01-AC-3** — An `@F` line of four fields gives frames done and left and seconds done and left; one of three fields, or whose first field is not a number, is `Other`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::progress` passes.
+- **A01-AC-4** — `@I ID3v2.<key>:<value>` and `@I ID3.<key>:<value>` give `Tag(<key>, <value>)` with the value taken after the first colon (so it may hold colons); `@I ICY-NAME:` and `@I ICY-URL:` give the trimmed `icy-name` and `icy-url` tags; `@I ICY-META: StreamTitle='…'` gives `stream-title`, the text up to `';` or, without one, up to the closing quote; `@I {` and `@I }` are `Other`; an `@I` line with none of these prefixes (`@I tone3`) is `Name`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::tags` passes.
 - **A01-AC-5** — An `@I ID3:` line is cut at fixed byte widths (30, 30, 30, 4, 30, then the rest) into title, artist, album, year, comment and genre, each trimmed, and sent as `Tag("id3v1", …)`, which `id3v1_fields` splits back into six fields (empty when the line is short); a cut that falls inside a UTF-8 character moves past it, without a panic. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::id3v1_is_fixed_width_in_bytes` passes.
 - **A01-AC-6** — `Command::line` renders `LOAD <path>`, `LOADPAUSED <path>`, `JUMP <s>s` with three decimals (a negative jump as `0.000s`), `VOLUME` with one decimal, `EQ <channel> <subband> <factor>` with four decimals, and `PAUSE`, `STOP`, `SILENCE`, `PROGRESS` and `QUIT`, each with a newline; a path holding a newline gives `None`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact remote::tests::commands` passes.
-- **A01-AC-7** — Tag keys are lower-cased; a path holding a carriage return also gives `None`; a negative volume or equalizer factor is sent as 0; MPEG-2.5 Layer III has 576 samples per frame; an `@I ICY-META:` line without a `StreamTitle='` and an `@I ID3v2.` line without a colon are `Other`. *Verify:* unpinned.
+- **A01-AC-7** — Tag keys are lower-cased; a path holding a carriage return also gives `None`; a negative volume or equalizer factor is sent as 0; MPEG-2.5 Layer III has 576 samples per frame; an `@I ICY-META:` line without a `StreamTitle='` and an `@I ID3v2.` line without a colon are `Other`; so are an `@S` line of fewer than 11 fields and an `@F` line whose second, third or fourth field is not a number. *Verify:* unpinned (`remote::tests::stream_info`'s short line fails on its rate before the field count matters, and `remote::tests::progress` puts its non-number in the first field).
 
 ## Risks
 

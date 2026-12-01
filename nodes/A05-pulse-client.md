@@ -19,7 +19,8 @@ socket; constants and field orders follow PulseAudio's `native-common.h`, `tagst
 - **`server_path`**: `$PULSE_SERVER`'s first local entry (`unix:PATH` or `/PATH`, a `{machine-id}` prefix
   skipped), none when it lists only TCP entries, else `$XDG_RUNTIME_DIR/pulse/native`.
 - **`open(path, rate)`**: connects (a 3 s read timeout for the handshake), authenticates with the cookie
-  (`$PULSE_COOKIE`, `~/.config/pulse/cookie` or `~/.pulse-cookie`, else zeros), refuses a server older than
+  (the first of `$PULSE_COOKIE`, `$XDG_CONFIG_HOME/pulse/cookie` (`~/.config` when unset) and `~/.pulse-cookie`
+  that holds at least 256 bytes, else zeros), refuses a server older than
   protocol 13, names the client `phonolite`, and creates a 16-bit stereo playback stream at `rate` on the default
   sink with about 0.2 s of buffer at the server. Errors say `PulseAudio at <path>`; a refusal names the error
   (`access denied — no valid cookie?` for 1).
@@ -45,19 +46,19 @@ none: imported
 
 ## Gate
 
-- **A05-AC-1** — `Tags` encodes as `tagstruct.c` does: a u32 as `L` and four big-endian bytes, a string as `t`, its bytes and a NUL, no string as `N`, booleans as `1` and `0`, arbitrary bytes as `x`, a big-endian length and the bytes, a sample spec as `a`, format, channels and a big-endian rate, a channel map as `m`, a count and the positions, volumes as `v`, a count and big-endian u32s, and a property list as `P`, each key, an `L` length and an `x` value with its NUL, then `N`; `packet` puts the payload's length and the channel first in a 20-byte header; `Fields` reads u32s and fails on a field that is not one. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact pulse::tests::tagstruct_bytes_match_pulseaudios_encoding` passes.
+- **A05-AC-1** — `Tags` encodes as `tagstruct.c` does: a u32 as `L` and four big-endian bytes, a string as `t`, its bytes and a NUL, no string as `N`, booleans as `1` and `0`, arbitrary bytes as `x`, a big-endian length and the bytes, a sample spec as `a`, format, channels and a big-endian rate, a channel map as `m`, a count and the positions, volumes as `v`, a count and big-endian u32s, and a property list as `P`, each key, an `L` length and an `x` value with its NUL, then `N`; `packet` puts the payload's length and the channel first in a 20-byte header; `Fields` reads u32s and fails when fewer than five bytes are left. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact pulse::tests::tagstruct_bytes_match_pulseaudios_encoding` passes.
 - **A05-AC-2** — `server_path` gives `<runtime dir>/pulse/native` with no `$PULSE_SERVER`, the path of a `unix:` entry (WSLg's), the first local entry after a TCP one, the path after a `{machine-id}` prefix, nothing for TCP entries only, and nothing with neither variable. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact pulse::tests::finding_the_server` passes.
-- **A05-AC-3** — Against a server that grants 1000 bytes at first and more as they are used, `open` authenticates with protocol version 13, creates a stream whose sample spec is 16-bit little-endian, two channels, 44100 Hz, with a `media.name` property; 10000 bytes written arrive whole and in order on the stream's channel, never more than granted; and `finish` drains the stream. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact pulse::tests::handshake_stream_and_flow_control` passes.
+- **A05-AC-3** — Against a server that grants 1000 bytes at first and more as they are used, `open` authenticates with the client's `VERSION`, creates a stream whose sample spec is 16-bit little-endian, two channels, 44100 Hz, with a `media.name` property; 10000 bytes written arrive whole and in order on the stream's channel, never more than granted; and `finish` drains the stream. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact pulse::tests::handshake_stream_and_flow_control` passes.
 - **A05-AC-4** — A server that refuses the authentication with error 1 makes `open` fail with a message saying `access denied`; a socket that does not exist makes it fail with `PulseAudio at` and the path. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact pulse::tests::refusal_and_absence_are_errors_that_say_so` passes.
-- **A05-AC-5** — A server older than protocol 13 is refused; the cookie is read from `$PULSE_COOKIE`, then the config folder, then `~/.pulse-cookie`, else zeros; the handshake gives up after 3 s of silence; a packet over 16 MB is refused; a write sends at most 64 KB; the server killing the stream fails the writer; dropping the `Control` hangs up; the stream asks for about 0.2 s of buffer. *Verify:* unpinned.
+- **A05-AC-5** — `VERSION` is 13 (AC-3's pretend server checks the field against the same constant); a server older than protocol 13 is refused; `Fields` refuses a field whose tag is not `L`; the cookie is read from `$PULSE_COOKIE`, then the config folder, then `~/.pulse-cookie`, else zeros; the handshake gives up after 3 s of silence; a packet over 16 MB is refused; a write sends at most 64 KB; the server killing the stream fails the writer; dropping the `Control` hangs up; the stream asks for about 0.2 s of buffer. *Verify:* unpinned.
 - **A05-AC-6** — `examples/pulse-tone.rs` plays one second of a 440 Hz tone through `pulse::open`, to the socket it is given or the one `server_path` finds, and is heard on real PulseAudio and PipeWire servers. *Verify:* unpinned (`tools/check-pulse.sh` runs it in containers, by hand; the gate only builds it).
 
 ## Risks
 
 - The pretend server encodes only our reading of the protocol: AGENTS.md says `tools/check-pulse.sh` (real
-  PulseAudio and PipeWire, with podman) is the proof, to be run after touching `src/pulse.rs`, and the node skill's
-  CI evidence asks for its result.
+  PulseAudio and PipeWire, with podman) is the proof, to be run after touching `src/pulse.rs`, and AGENTS.md's CI
+  evidence asks for its result.
 - Version 13 is the oldest protocol with property lists; a server change that stops accepting it would show only
   against a real server.
-- The writer blocks for as long as the server grants no credit; only dropping the `Control` (which shuts the
-  socket) unblocks it.
+- The writer blocks for as long as the server grants no credit; only the server (more credit, killing the stream
+  or hanging up) or dropping the `Control` (which shuts the socket) ends the wait.

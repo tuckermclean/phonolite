@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | D01 | A07 | M |
+| done | A01, A02, D01 | A07 | M |
 
 **Owns:** `src/builtin.rs`
 
@@ -35,8 +35,8 @@ session's `rate`. The engine speaks mpg123's `remote::Message`s, so the player c
 - **Errors**: a URL is refused ("streams need mpg123"), a file that cannot be opened names its path, and a file
   with no MPEG audio says so.
 
-It relies on D01 for decoding. It also uses `engine::Notify`, `remote`'s messages and commands and
-`playlist::is_url`, which are in areas not yet mapped.
+It relies on D01 for decoding, on A02 for `engine::Notify` (and its tests on `engine::tests::scratch`) and on A01
+for `remote`'s messages and commands. It also uses `playlist::is_url`, in the `formats` area, not yet mapped.
 
 ## Tests
 

@@ -25,7 +25,7 @@ nodes:
     summary: "phonolite-mpeg: minimp3 ported to safe Rust (MPEG-1/2/2.5, Layers I-III) with a per-subband equalizer, the Layer I test-signal encoder, the bench example, and the fixtures it is checked on against mpg123."
   - id: D02
     name: builtin-engine
-    deps: [D01]
+    deps: [A01, A02, D01]
     track: done
     status: imported
     owns: ["src/builtin.rs"]
@@ -39,7 +39,7 @@ nodes:
     summary: "mpg123's remote protocol as text: the lines it prints parsed into messages (state, stream format, progress, tags with ID3v1's fixed byte widths, ICY metadata, errors) and the commands it reads rendered as lines."
   - id: A02
     name: mpg123-engine
-    deps: [A01, D01]
+    deps: [A01, A06, D01]
     track: done
     status: imported
     owns: ["src/engine.rs"]
@@ -57,7 +57,7 @@ nodes:
     track: done
     status: imported
     owns: ["src/oss.rs"]
-    summary: "Direct output to an OSS device through the repository's only unsafe code (five ioctls): fragments, 16-bit stereo and the rate configured or refused with a reason, reset on cut-off; and the test that keeps unsafe out of every other file."
+    summary: "Direct output to an OSS device through the repository's only unsafe code (five ioctls): fragments, 16-bit stereo and the rate configured or refused with a reason, reset on cut-off; and the test that keeps unsafe out of the other files under src/, tests/ and mpeg/src/."
   - id: A05
     name: pulse-client
     deps: []
