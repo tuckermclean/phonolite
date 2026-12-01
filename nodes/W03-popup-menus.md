@@ -36,8 +36,8 @@ none: imported
 
 ## Gate
 
-- **W03-AC-1** — A menu of two items is 2·14 + 4 pixels tall; moving the pointer over the second row highlights it and returns nothing; a left press on the first row returns its command, and one below the rows nothing; drawn, its corner pixel is the current-track color (the border) and the highlighted row is filled with the selected background. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact app::popup::tests::hover_highlights_and_click_picks` passes.
-- **W03-AC-2** — A menu is the widest label plus 16 pixels wide, at least 80; `style`'s face is the background mixed 50/255 toward the text color; only the left button picks. *Verify:* unpinned (scratch edits to a minimum of 60, a padding of 8, a 100/255 mix, or picking with any button each passed every `app::` test).
+- **W03-AC-1** — A menu of two items is 2·`ROW` + 4 pixels tall; moving the pointer over the second row highlights it and returns nothing; a left press on the first row returns its command, and one below the rows nothing; drawn, its corner pixel is the current-track color (the border) and the highlighted row is filled with the selected background. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact app::popup::tests::hover_highlights_and_click_picks` passes.
+- **W03-AC-2** — A menu is the widest label plus 16 pixels wide, at least 80; `ROW` is 14; the border runs along all four sides; `style`'s face is the background mixed 50/255 toward the text color, its text the normal color and its highlight's text the current-track color; only the left button picks. *Verify:* unpinned (scratch edits to a minimum of 60, a padding of 8, a `ROW` of 15 (the test measures in `ROW`s), dropping the border's top line (the left line still colors the corner the test reads), a 100/255 mix, the current-track color for the text or the normal color for the highlight's text, or picking with any button each passed every `app::` test).
 
 ## Risks
 

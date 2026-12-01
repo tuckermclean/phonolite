@@ -9,8 +9,8 @@
 ## Purpose
 
 Imported from the code. `src/skin/layout.rs` (the `skin::layout` module) holds the facts of the classic 2.x skin
-format that the built-in skin (S03) and the windows (the `app` area, not yet mapped) share: where each sprite is
-in the sheets, and where each piece goes in the three windows. It is constants and one text function; it draws
+format that the built-in skin (S03) and the windows (W02, W04, W05, W06 and W08) share: where each sprite is in
+the sheets, and where each piece goes in the three windows. It is constants and one text function; it draws
 nothing.
 
 - **Sizes**: every window is `WIDTH` 275 px wide; the main and equalizer windows are `HEIGHT` 116 tall. `size::`

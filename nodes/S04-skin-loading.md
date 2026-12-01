@@ -12,8 +12,8 @@ Imported from the code. `src/skin/mod.rs` (the `skin` module) loads classic 2.x 
 folder of the same files, into a `Skin`: every sheet decoded (protolith's BMP decoder), the visualizer and
 playlist colors, and the main window's shape. A file the skin lacks, or cannot decode, comes from the built-in
 skin (S03), except `balance.bmp`, which falls back to the skin's own `volume.bmp`. It also declares the
-`builtin` (S03) and `layout` (S02) submodules. The app (the `app` area, not yet mapped) loads the configured skin
-at start (the built-in skin when that fails) and one chosen in the skin dialog (keeping the current skin when that
+`builtin` (S03) and `layout` (S02) submodules. The application (W08) loads the configured skin at
+start (the built-in skin when that fails) and one chosen in the skin dialog (keeping the current skin when that
 fails), and shapes the main window with `region_mask`.
 
 - **`Skin`**: its name; the sheets main, titlebar, cbuttons, shufrep, volume, balance, posbar, playpaus,

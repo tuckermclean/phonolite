@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A03, A07, S01, S02, S04 | W03, W04, W05, W06, W07, W08 | S |
+| done | A03, A07, S01, S02, S04 | W03, W04, W05, W06, W08 | S |
 
 **Owns:** `src/app/common.rs`
 
@@ -40,8 +40,8 @@ The `pub(crate)` test helpers in its `tests` module (`WIN`, `press`, `press_at`,
 Existing, inline in `src/app/common.rs` (`app::common::tests::`): `local_divides_then_offsets` and
 `damage_finds_changed_spans`. Run them with
 `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- app::common::tests::`. The
-panes' tests (W03 to W07) build their events with this module's helpers and draw with its `Fonts` and
-`View`.
+panes' tests (W03 to W07) build their events with this module's helpers; W04's and W06's also draw with its
+`Fonts` and `View`.
 
 ## Changes
 
@@ -51,11 +51,11 @@ none: imported
 
 - **W02-AC-1** — `local` moves a press at (41, 300) at scale 2 and offset (0, 116) to (20, 34), keeping its root coordinates (141); at scale 2 a press at x = −1 stays at −1 (rounded down, not toward zero); `pointer` of a key event is `None`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact app::common::tests::local_divides_then_offsets` passes.
 - **W02-AC-2** — `damage` of two equal 40×20 canvases is empty; with pixels changed at (5, 3), (30, 6) and (10, 17) it is `(5, 0, 26×8)` and `(10, 16, 1×4)` (the last band 4 rows); against a canvas of another size it is the whole new canvas; `damage_rows` over rows 16..20 gives only `(10, 16, 1×4)`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact app::common::tests::damage_finds_changed_spans` passes.
-- **W02-AC-3** — `local` moves motion and scroll events as it moves presses; `View::default` has volume 75; `Fonts` draws a space for a character a sheet lacks. *Verify:* unpinned (scratch edits leaving motion or scroll events unmoved, setting the default volume to 50, or drawing `A` for missing characters each passed every `app::` test).
+- **W02-AC-3** — `local` moves motion and scroll events as it moves presses; `View::default` has volume 75, blink on and the spectrum; `Fonts` draws a space for a character a sheet lacks; `skin_text` clips to its area. *Verify:* unpinned (scratch edits leaving motion or scroll events unmoved, setting the default volume to 50, blink off or the scope, drawing `A` for missing characters in either sheet font, or not clipping `skin_text` each passed every `app::` test).
 
 ## Risks
 
 - `damage_rows` compares a full copy of the last frame (W08's `shown` canvas). Issue #1's first proposal would
   replace that copy with recorded rectangles, which changes this function or removes it.
-- Every pane matches on `Action`. A variant added here must be handled in W08's `act`, and a pane that emits it
-  needs a test of its own.
+- W08's `act` matches on every `Action`, with no catch-all arm. A variant added here must be handled there, and a
+  pane that emits it needs a test of its own.
