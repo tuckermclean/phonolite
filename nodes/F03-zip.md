@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | F02 | S04, W09 | S |
+| done | F02 | B04, S04, W09 | S |
 
 **Owns:** `src/zip.rs`, `tests/data/skin.zip`
 
