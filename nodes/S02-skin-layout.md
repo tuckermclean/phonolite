@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | S03 | S |
+| done | none | F05, S03 | S |
 
 **Owns:** `src/skin/layout.rs`
 
@@ -53,7 +53,7 @@ none: imported
 - **S02-AC-1** — Every row of `TEXT_LAYOUT` has at most 31 cells; the space is cell 30 of row 0; cells 10, 11, 12 and 30 of row 1 are `…`, `.`, `:` and `#`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact skin::layout::tests::text_layout_rows_fit_the_sheet` passes.
 - **S02-AC-2** — `text_for_sheet` gives `HELLO (WÖRLD) 1:23 - OK?` for `Héllo <wörld> 1:23 ~ ok?` (upper case, `é` to `E`, `<>` to `()`, `~` to `-`, `Ö` kept as text.bmp has it), three spaces for `日本\0` (characters off the sheet, NUL included), and `ÅSA` for `Åsa`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact skin::layout::tests::text_mapping` passes.
 - **S02-AC-3** — These sprites lie inside their sheet's `size::`: the transport buttons' up and down in cbuttons; every state of shuffle, repeat and the equalizer and playlist toggles in shufrep; the 28 track frames of the volume and balance sliders in volume.bmp's size and of the equalizer sliders in eqmain; every state of the equalizer's ON and AUTO in eqmain; the playlist's title pieces, side tiles, bottom pieces and scroll thumbs in pledit; the five pressed clutter buttons in titlebar. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact skin::layout::tests::sprites_lie_inside_their_sheets` passes.
-- **S02-AC-4** — The positions in the windows and every sprite rectangle are those of the classic format; the title-bar buttons', play-state, monoster, seek-bar, PRESETS, equalizer close, graph and playlist-menu sprites lie inside their sheets; `{`, `}`, `|`, `` ` ``, `´`, `;` and a tab map as the Purpose says; `NUMBERS_LAYOUT` is `0`–`9`, blank, minus. *Verify:* unpinned (the tests check only the sprites AC-3 lists against the sizes, not against real sheets; a scratch edit moving the seek bar's pressed thumb outside posbar.bmp, and one dropping the `;` mapping, passed them).
+- **S02-AC-4** — The positions in the windows and every sprite rectangle are those of the classic format, and so are the sheet sizes in `size::`, `WIDTH` and `HEIGHT`; the title-bar buttons', play-state, monoster, seek-bar, PRESETS, equalizer close, graph and playlist-menu sprites lie inside their sheets; `TEXT_LAYOUT`'s cells other than those S02-AC-1 names hold text.bmp's characters in the format's order; `text_for_sheet` strips the accents other than `É` (À–Ã, Ç, È, Ê, Ë, Ì–Ï, Ñ, Ò–Õ and Ø, Ù–Ü, Ý), and `{`, `}`, `|`, `` ` ``, `´`, `;` and a tab map as the Purpose says; `NUMBERS_LAYOUT` is `0`–`9`, blank, minus. *Verify:* unpinned (the tests check only the sprites AC-3 lists against the sizes, not against real sheets, and so bound the sizes only from below; scratch edits moving the seek bar's pressed thumb outside posbar.bmp, dropping the `;`, `` ` ``, `À`, `Ñ` or `Ø` mapping, swapping `A` and `B` or `0` and `1` in `TEXT_LAYOUT`, widening cbuttons.bmp's or main.bmp's size, and adding 1 to `WIDTH` or `HEIGHT` each passed them).
 
 ## Risks
 

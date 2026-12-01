@@ -105,7 +105,7 @@ nodes:
     summary: "The playlist as data: entries with ids, next and previous with repeat and shuffle, edits that keep the current track, M3U and PLS read and M3U written, expanding paths, directories and lists into entries, and time formatting."
   - id: F05
     name: config
-    deps: [A03, F01]
+    deps: [A03, F01, S01, S02]
     track: done
     status: imported
     owns: ["src/config.rs"]

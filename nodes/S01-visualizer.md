@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A06, F01 | none | S |
+| done | A06, F01 | F05 | S |
 
 **Owns:** `src/vis.rs`
 
@@ -50,12 +50,12 @@ none: imported
 - **S01-AC-2** — At 44.1 kHz, a full-scale sine at 100, 1000, 1875 or 8000 Hz raises the bar whose bins hold its frequency above 15.5 px, while the bar at the other end of the range (the first for a tone in the upper bars, else the last) stays below 3 px; a 1000 Hz sine at −24 dB raises no bar more than 0.5 px above 16 · 30/54 px; silence gives every bar 0. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact vis::tests::a_tone_lights_its_bar_and_full_scale_reaches_the_top` passes.
 - **S01-AC-3** — After one `update` with a full-scale 1000 Hz tone, a frame of silence lowers the highest bar by exactly 1.5 px while its peak stays where it was; 12 more frames of silence have lowered the peak; 100 more leave the spectrum idle. At 44100, 22050 and 11025 Hz each bar's bins start where the previous bar's end, and the last bar ends at or below bin 256 (the Nyquist frequency). *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact vis::tests::bars_fall_and_peaks_hold` passes.
 - **S01-AC-4** — In a 76×16 area with distinct colors: a full bar 0 with its peak at the top shows color 23 at the top and color 17 on the bottom row; a 4 px bar 1 (x = 4) shows color 14 on row 12 and the background (color 0) on row 11; the gap column x = 3 shows a color 1 dot on row 0. The scope of silence draws the center line (row 7) in color 18; a full-scale square wave reaches row 0 in color 22, and its jump from high to low is joined (column 38, row 8, in color 18). `Mode::next` three times from `Spectrum` returns to `Spectrum`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- --exact vis::tests::drawing_uses_the_skin_colors` passes.
-- **S01-AC-5** — The range shown is 54 dB (a −24 dB tone's bar is only bounded from above); the bars span 40 Hz to 16 kHz; every bar has at least one bin of its own; a peak holds exactly 12 frames and then falls 0.5 px a frame; bars are 3 px wide; `Mode::next` goes `Spectrum` → `Scope` → `Off` in that order (only the three-step cycle is checked); `fft` panics on a length that is not a power of two. *Verify:* unpinned (scratch edits setting `RANGE_DB` to 60, the top frequency to 9 kHz, dropping the one-bin push, a 2-frame hold, a 1 px peak fall and 2 px bars each passed the tests).
+- **S01-AC-5** — The range shown is 54 dB (a −24 dB tone's bar is only bounded from above); the bars span 40 Hz to 16 kHz; every bar has at least one bin of its own; each edge is clamped to bins 1..=256; a peak holds exactly 12 frames and then falls 0.5 px a frame; `is_idle` waits for every bar and peak to drop below half a pixel; bars are 3 px wide; the background's dots are on every other row only; the scope reads sample `x · len / width` for column `x`; `Mode::next` goes `Spectrum` → `Scope` → `Off` in that order (only the three-step cycle is checked); `fft` panics on a length that is not a power of two. *Verify:* unpinned (scratch edits setting `RANGE_DB` to 60, the top frequency to 9 kHz, dropping the one-bin push, a 2-frame hold, a 1 px peak fall and 2 px bars each passed the tests; so did clamping the edges to 0..=256 or to 1..=512 (the 95% cap alone keeps the last bar within bin 256 at the tested rates), an idle threshold of 2 px, dots on every row, and reading sample `x` (the test's sample counts equal the width)).
 
 ## Risks
 
 - The visualizer runs about 30 times a second: AGENTS.md asks for CPU to be measured before and after any change
   to it, on the i486 build; the window and FFT are `f32` with twiddles from F01, not libm.
-- At 44.1 kHz the lowest edges round to the same bin, so the first bars are pushed up one bin each; at low rates
-  the bars crowd near the bottom bins. Only contiguity and the Nyquist bound are tested.
-- F05 (`src/config.rs`) uses `vis::Mode` but was mapped before this node, so its `deps` do not name S01.
+- At 44.1 kHz the lowest edges round to the same bin, so the first ten bars are pushed up to one bin each (bins 1
+  to 10); at 22050 Hz and below the top edge is 95% of the Nyquist frequency (bin 243), not 16 kHz. Only
+  contiguity and the Nyquist bound are tested.
