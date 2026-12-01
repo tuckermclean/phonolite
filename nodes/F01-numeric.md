@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A01, A03, F04, F05 | S |
+| done | none | A01, A03, F04, F05, S01 | S |
 
 **Owns:** `src/num.rs`
 
@@ -29,7 +29,7 @@ only what phonolite needs.
 
 Its users: `remote` (A01) writes and reads its decimals with `fixed` and `parse_decimal`, `eq` (A03) uses `pow`
 and `ln`, `playlist` (F04) reads durations with `parse_decimal` (it writes whole seconds itself), `config` (F05)
-parses and writes decimals, and `vis` (the `skin` area, not yet mapped) uses `sin_cos`, `pow` and `log10`.
+parses and writes decimals, and `vis` (S01) uses `sin_cos`, `pow` and `log10`.
 
 ## Tests
 

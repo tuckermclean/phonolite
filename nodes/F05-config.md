@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A03, F01 | none | S |
+| done | A03, F01, S01, S02 | none | S |
 
 **Owns:** `src/config.rs`
 
@@ -15,10 +15,10 @@ start, saves it, and keeps the playlist as `playlist.m3u` in the same folder; `-
 
 - **`Config`**: volume (0 to 100), balance (−100 to 100), shuffle, repeat, A03's `Equalizer` (on, preamp, ten
   bands), the equalizer's AUTO, whether the equalizer and playlist windows are shown, the playlist's height, double
-  size, always on top, the visualizer mode (`vis::Mode`), remaining instead of elapsed time, the skin, the file
-  browser's last folder, the current playlist entry, and the three windows' positions. The defaults: volume 75,
-  equalizer off and flat with AUTO on, both windows shown, the playlist's default height, the spectrum, nothing
-  else set.
+  size, always on top, the visualizer mode (S01's `vis::Mode`), remaining instead of elapsed time, the skin, the
+  file browser's last folder, the current playlist entry, and the three windows' positions. The defaults: volume
+  75, equalizer off and flat with AUTO on, both windows shown, the playlist's default height (S02's
+  `pl::DEFAULT_HEIGHT`), the spectrum, nothing else set.
 - **`to_text`**: a comment line, then one `key=value` line per setting; flags as `0`/`1`, the equalizer's preamp
   and bands with two decimals (F01's `fixed`), the visualizer as `spectrum`, `scope` or `off`, the skin, last folder,
   current entry and positions (`main_pos`, `eq_pos`, `pl_pos` as `x,y`) only when set.
@@ -49,6 +49,4 @@ none: imported
 
 ## Risks
 
-- It reads `vis::Mode` and `skin::layout::pl::DEFAULT_HEIGHT` from the `skin` area, not yet mapped, which is not
-  among its deps.
 - The rename keeps a half-written file from replacing the settings, but nothing checks that.

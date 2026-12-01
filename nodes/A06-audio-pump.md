@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A02, A07 | M |
+| done | none | A02, A07, S01 | M |
 
 **Owns:** `src/audio.rs`
 

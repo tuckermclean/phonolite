@@ -8,7 +8,6 @@ out_of_scope:
   - {glob: "third_party/", reason: "the upstream minimp3 licence and notice, kept verbatim"}
 adoption:
   areas:
-    - {name: skin, globs: ["src/skin/", "src/vis.rs"]}
     - {name: app, globs: ["src/app/", "src/main.rs", "src/lib.rs", "tests/xvfb.rs"]}
     - {name: build, globs: ["tools/", "targets/", ".github/", "Cargo.toml", "rustfmt.toml", ".gitignore"]}
     - {name: docs, globs: ["README.md", "CHANGELOG.md", "CLAUDE.md", "LICENSE-*"]}
@@ -106,8 +105,36 @@ nodes:
     summary: "The playlist as data: entries with ids, next and previous with repeat and shuffle, edits that keep the current track, M3U and PLS read and M3U written, expanding paths, directories and lists into entries, and time formatting."
   - id: F05
     name: config
-    deps: [A03, F01]
+    deps: [A03, F01, S01, S02]
     track: done
     status: imported
     owns: ["src/config.rs"]
     summary: "The settings kept between runs: phonolite.conf as key=value lines in the XDG settings folder, read leniently with defaults and clamping, written whole through a rename."
+  - id: S01
+    name: visualizer
+    deps: [A06, F01]
+    track: done
+    status: imported
+    owns: ["src/vis.rs"]
+    summary: "The visualizer: a 19-bar spectrum (radix-2 FFT of 512 Hann-windowed samples, 40 Hz to 16 kHz, 54 dB range) with falling bars and held peaks, an oscilloscope, and their drawing in a skin's viscolor colors; the mode cycle."
+  - id: S02
+    name: skin-layout
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/skin/layout.rs"]
+    summary: "The classic 2.x skin format's geometry: sheet sizes, sprite rectangles in the sheets, where each piece goes in the main, equalizer and playlist windows, text.bmp's and numbers.bmp's cell layouts, and mapping text onto text.bmp's characters."
+  - id: S03
+    name: builtin-skin
+    deps: [S02]
+    track: done
+    status: imported
+    owns: ["src/skin/builtin.rs"]
+    summary: "phonolite's own skin, every sheet drawn in code at its classic size (stone, mint LCD, amber lamps, its own fonts and titles), with its visualizer and playlist colors; the fallback for anything a loaded skin lacks."
+  - id: S04
+    name: skin-loading
+    deps: [F03, S03]
+    track: done
+    status: imported
+    owns: ["src/skin/mod.rs"]
+    summary: "Loading a classic skin from a .wsz or a folder into a Skin: sheets decoded with built-in fallbacks (balance from volume), viscolor.txt, pledit.txt and region.txt parsed, and the main window's shape rasterized into a mask."

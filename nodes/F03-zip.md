@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | F02 | none | S |
+| done | F02 | S04 | S |
 
 **Owns:** `src/zip.rs`, `tests/data/skin.zip`
 
@@ -10,7 +10,7 @@
 
 Imported from the code. `src/zip.rs` (the `zip` module) reads ZIP archives, which is what `.wsz` skins are: the
 central directory, then stored and deflated members (F02's `inflate`), each checked against its size and CRC-32.
-The `skin` area (not yet mapped) opens skins through it.
+`skin` (S04) opens skins through it.
 
 - **`Archive::parse(data)`**: finds the end-of-central-directory record in the last 22 + 65535 bytes (it may carry
   a comment), refuses ZIP64 (`Unsupported("ZIP64")`), and lists the members in central-directory order; no end
@@ -31,8 +31,8 @@ The `skin` area (not yet mapped) opens skins through it.
 
 Existing, inline in `src/zip.rs` (`zip::tests::`): `reads_a_python_made_archive`, `our_stored_archives_read_back`
 and `damage_is_detected`. Run them with
-`PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- zip::tests::`. The `skin`
-module's tests also build archives with `store` and load them as skins.
+`PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test -p phonolite --lib -- zip::tests::`. S04's
+tests (`skin::tests::`) also build archives with `store` and load them as skins.
 
 ## Changes
 
