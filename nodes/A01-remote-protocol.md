@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A02, A07, D02 | S |
+| done | F01 | A02, A07, D02 | S |
 
 **Owns:** `src/remote.rs`
 
@@ -30,7 +30,7 @@ into a `Message`, and `Command::line` renders the commands it reads.
   newline. Negative jumps, volumes and factors are sent as 0. A path holding a line break gives `None`: mpg123
   reads one command per line, so it would split into two commands.
 
-It formats and parses numbers with `num::fixed` and `num::parse_decimal` (the `formats` area, not yet mapped), so
+It formats and parses numbers with `num::fixed` and `num::parse_decimal` (F01), so
 no float formatting of std reaches the i486 build. D02 (the built-in engine) sends these messages too.
 
 ## Tests

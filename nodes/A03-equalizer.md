@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A07 | S |
+| done | F01 | A07, F05 | S |
 
 **Owns:** `src/eq.rs`
 
@@ -23,7 +23,7 @@ decoder's 32 polyphase subbands, which mpg123's equalizer (and D01's `Decoder::e
 - **`PRESETS`**: eight named curves (Flat, Bass boost, Treble boost, Loudness, Voice, Warm, Bright, Small
   speakers), Flat first.
 
-It uses `num::pow` and `num::ln` (the `formats` area, not yet mapped) to keep libm out of the i486 build.
+It uses `num::pow` and `num::ln` (F01) to keep libm out of the i486 build.
 
 ## Tests
 

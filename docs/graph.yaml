@@ -8,9 +8,6 @@ out_of_scope:
   - {glob: "third_party/", reason: "the upstream minimp3 licence and notice, kept verbatim"}
 adoption:
   areas:
-    - name: formats
-      globs: ["src/inflate.rs", "src/zip.rs", "src/playlist.rs", "src/config.rs", "src/num.rs",
-              "tests/data/*.deflate", "tests/data/skin.zip"]
     - {name: skin, globs: ["src/skin/", "src/vis.rs"]}
     - {name: app, globs: ["src/app/", "src/main.rs", "src/lib.rs", "tests/xvfb.rs"]}
     - {name: build, globs: ["tools/", "targets/", ".github/", "Cargo.toml", "rustfmt.toml", ".gitignore"]}
@@ -25,14 +22,14 @@ nodes:
     summary: "phonolite-mpeg: minimp3 ported to safe Rust (MPEG-1/2/2.5, Layers I-III) with a per-subband equalizer, the Layer I test-signal encoder, the bench example, and the fixtures it is checked on against mpg123."
   - id: D02
     name: builtin-engine
-    deps: [A01, A02, D01]
+    deps: [A01, A02, D01, F04]
     track: done
     status: imported
     owns: ["src/builtin.rs"]
     summary: "The built-in decoder as an engine: probes ID3v1/ID3v2 and Xing/Info headers, decodes on a thread to stereo s16 at the session rate (resampling linearly), seeks, takes EQ commands, and speaks mpg123's remote messages."
   - id: A01
     name: remote-protocol
-    deps: []
+    deps: [F01]
     track: done
     status: imported
     owns: ["src/remote.rs"]
@@ -46,7 +43,7 @@ nodes:
     summary: "mpg123 as the decoder, one process per track in remote mode: replies on stderr read on a thread as messages, raw stereo s16 at the session rate on stdout, commands on stdin, kill and finish."
   - id: A03
     name: equalizer
-    deps: []
+    deps: [F01]
     track: done
     status: imported
     owns: ["src/eq.rs"]
@@ -79,3 +76,38 @@ nodes:
     status: imported
     owns: ["src/player.rs"]
     summary: "Playback on top: one decoder per track (mpg123 or built-in) into the pump, output choice and fallback (Pulse, out123, pacat, aplay, /dev/dsp), tags, volume, balance and equalizer, pause, seek, position, gapless NeedNext and the updates the app reacts to."
+  - id: F01
+    name: numeric
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/num.rs"]
+    summary: "Numeric helpers that keep std's float formatting and musl's libm out of the i486 build: plain decimals parsed and written (fixed decimals, ties away from zero), and ln, exp, pow, log10 and sin_cos by series."
+  - id: F02
+    name: inflate
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/inflate.rs", "tests/data/*.deflate"]
+    summary: "DEFLATE decompression after puff.c (stored, fixed and dynamic blocks, an output limit, malformed input an error), CRC-32, and the zlib-made fixtures it is checked on."
+  - id: F03
+    name: zip
+    deps: [F02]
+    track: done
+    status: imported
+    owns: ["src/zip.rs", "tests/data/skin.zip"]
+    summary: "Reading ZIP archives for .wsz skins: the central directory, stored and deflated members checked by size and CRC, case-insensitive lookup by file name, a member size cap, a writer of stored archives, and the Python-made fixture."
+  - id: F04
+    name: playlist
+    deps: [F01]
+    track: done
+    status: imported
+    owns: ["src/playlist.rs"]
+    summary: "The playlist as data: entries with ids, next and previous with repeat and shuffle, edits that keep the current track, M3U and PLS read and M3U written, expanding paths, directories and lists into entries, and time formatting."
+  - id: F05
+    name: config
+    deps: [A03, F01]
+    track: done
+    status: imported
+    owns: ["src/config.rs"]
+    summary: "The settings kept between runs: phonolite.conf as key=value lines in the XDG settings folder, read leniently with defaults and clamping, written whole through a rename."
