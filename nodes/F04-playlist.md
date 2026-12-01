@@ -2,15 +2,15 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | F01 | D02 | M |
+| done | F01 | D02, W04, W06, W07, W08, W09 | M |
 
 **Owns:** `src/playlist.rs`
 
 ## Purpose
 
 Imported from the code. `src/playlist.rs` (the `playlist` module) is the playlist as data, with no window (the
-playlist pane and the app, in the `app` area not yet mapped, draw and drive it): the entries, the current one, the
-play order under shuffle and repeat, the edits, and M3U and PLS files.
+playlist pane (W06) and the application (W08) draw and drive it): the entries, the current one, the play order
+under shuffle and repeat, the edits, and M3U and PLS files.
 
 - **`Entry`**: a path or URL, an optional title ("Artist - Title") and duration, and an `id` unique within its
   playlist, given when the entry is added, so a track can be found again after edits (`index_of`). `display` is the

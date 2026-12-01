@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | F01 | A07, F05 | S |
+| done | F01 | A07, F05, W02, W05, W08, W09 | S |
 
 **Owns:** `src/eq.rs`
 

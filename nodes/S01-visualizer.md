@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A06, F01 | F05 | S |
+| done | A06, F01 | F05, W02, W04, W08, W09 | S |
 
 **Owns:** `src/vis.rs`
 
@@ -10,8 +10,8 @@
 
 Imported from the code. `src/vis.rs` (the `vis` module) is the main window's visualizer: a spectrum analyzer of 19
 bars with falling peaks, and an oscilloscope, both drawn in a skin's `viscolor.txt` colors (S04 reads them into
-`Skin::viscolor`). The app (the `app` area, not yet mapped) feeds it the pump's recent samples (A06's history) and
-chooses the mode; F05 keeps the mode between runs.
+`Skin::viscolor`). The application (W08) feeds it the pump's recent samples (A06's history) and chooses the
+mode, and the main pane (W04) draws it; F05 keeps the mode between runs.
 
 - **`Mode`**: `Spectrum`, `Scope` or `Off`; `next` cycles them in that order, which clicking the visualizer does.
 - **`fft(re, im)`**: an in-place radix-2 FFT (bit-reversal, then butterflies with twiddles from F01's `sin_cos`);

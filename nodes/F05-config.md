@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A03, F01, S01, S02 | none | S |
+| done | A03, F01, S01, S02 | W08, W09 | S |
 
 **Owns:** `src/config.rs`
 
@@ -10,8 +10,8 @@
 
 Imported from the code. `src/config.rs` (the `config` module) is the settings kept between runs, in
 `phonolite.conf` (`key=value` lines) in the settings folder: `$XDG_CONFIG_HOME/phonolite`, else
-`$HOME/.config/phonolite` (`dir()`, empty variables skipped). The app (the `app` area, not yet mapped) loads it at
-start, saves it, and keeps the playlist as `playlist.m3u` in the same folder; `--no-config` turns both off.
+`$HOME/.config/phonolite` (`dir()`, empty variables skipped). The application (W08) loads it at start, saves
+it, and keeps the playlist as `playlist.m3u` in the same folder; `--no-config` (W09) turns both off.
 
 - **`Config`**: volume (0 to 100), balance (−100 to 100), shuffle, repeat, A03's `Equalizer` (on, preamp, ten
   bands), the equalizer's AUTO, whether the equalizer and playlist windows are shown, the playlist's height, double

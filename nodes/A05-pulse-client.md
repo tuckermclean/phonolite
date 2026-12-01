@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A07 | M |
+| done | none | A07, W09 | M |
 
 **Owns:** `src/pulse.rs`, `examples/`
 
