@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A03, F01, S01, S02 | none | S |
+| done | A03, F01, S01, S02 | W08, W09 | S |
 
 **Owns:** `src/config.rs`
 

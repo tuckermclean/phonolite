@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | F03 | S |
+| done | none | F03, W09 | S |
 
 **Owns:** `src/inflate.rs`, `tests/data/*.deflate`
 

@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | F03, S03 | none | S |
+| done | F03, S03 | W02, W03, W04, W05, W06, W08, W09 | S |
 
 **Owns:** `src/skin/mod.rs`
 

@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | F05, S03 | S |
+| done | none | F05, S03, W02, W04, W05, W06, W08 | S |
 
 **Owns:** `src/skin/layout.rs`
 

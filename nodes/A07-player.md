@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A01, A02, A03, A04, A05, A06, D01, D02 | none | L |
+| done | A01, A02, A03, A04, A05, A06, D01, D02 | W02, W04, W06, W08, W09 | L |
 
 **Owns:** `src/player.rs`
 

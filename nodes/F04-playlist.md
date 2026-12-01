@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | F01 | D02 | M |
+| done | F01 | D02, W04, W06, W07, W08, W09 | M |
 
 **Owns:** `src/playlist.rs`
 

@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A01, A06, D01 | A07, D02 | S |
+| done | A01, A06, D01 | A07, D02, W08, W09 | S |
 
 **Owns:** `src/engine.rs`
 

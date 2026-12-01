@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A06, F01 | F05 | S |
+| done | A06, F01 | F05, W02, W04, W08, W09 | S |
 
 **Owns:** `src/vis.rs`
 

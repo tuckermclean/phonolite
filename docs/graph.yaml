@@ -8,7 +8,6 @@ out_of_scope:
   - {glob: "third_party/", reason: "the upstream minimp3 licence and notice, kept verbatim"}
 adoption:
   areas:
-    - {name: app, globs: ["src/app/", "src/main.rs", "src/lib.rs", "tests/xvfb.rs"]}
     - {name: build, globs: ["tools/", "targets/", ".github/", "Cargo.toml", "rustfmt.toml", ".gitignore"]}
     - {name: docs, globs: ["README.md", "CHANGELOG.md", "CLAUDE.md", "LICENSE-*"]}
 nodes:
@@ -138,3 +137,66 @@ nodes:
     status: imported
     owns: ["src/skin/mod.rs"]
     summary: "Loading a classic skin from a .wsz or a folder into a Skin: sheets decoded with built-in fallbacks (balance from volume), viscolor.txt, pledit.txt and region.txt parsed, and the main window's shape rasterized into a mask."
+  - id: W01
+    name: window-snapping
+    deps: []
+    track: done
+    status: imported
+    owns: ["src/app/snap.rs"]
+    summary: "Docking and snapping as geometry: windows that share an edge are docked, groups follow chains of shared edges, and dragged windows snap within 10 px to other windows' edges (side by side or aligned) and the screen's."
+  - id: W02
+    name: app-common
+    deps: [A03, A07, S01, S02, S04]
+    track: done
+    status: imported
+    owns: ["src/app/common.rs"]
+    summary: "What the windows share: the actions they ask for, the View they draw from, the skin's fonts, pointer events moved into a pane, the damage spans a frame sends, and the panes' test event helpers."
+  - id: W03
+    name: popup-menus
+    deps: [S04, W02]
+    track: done
+    status: imported
+    owns: ["src/app/popup.rs"]
+    summary: "Popup menus as override-redirect windows holding a list in the skin's playlist colors: their commands, size, hover highlight, pick on press, border; and the style menus and dialogs are drawn in."
+  - id: W04
+    name: main-pane
+    deps: [A07, F04, S01, S02, S03, S04, W02]
+    track: done
+    status: imported
+    owns: ["src/app/main_pane.rs"]
+    summary: "The main window's pane: title bar, transport, toggles, volume/balance/seek sliders, clutter bar, clock, visualizer, scrolling title, and its drawing from the skin's sheets."
+  - id: W05
+    name: equalizer-pane
+    deps: [A03, S02, S03, S04, W02]
+    track: done
+    status: imported
+    owns: ["src/app/eq_pane.rs"]
+    summary: "The equalizer window's pane: ON, AUTO, PRESETS, close, the preamp and ten band sliders in whole dB over +/-12, and the response curve drawn from eqmain.bmp."
+  - id: W06
+    name: playlist-pane
+    deps: [A07, F04, S02, S03, S04, W02]
+    track: done
+    status: imported
+    owns: ["src/app/pl_pane.rs"]
+    summary: "The playlist window's pane: rows in the skin's colors, scroll bar, ADD/REM/SEL/MISC/LIST buttons, mini transport, the resize grip in 29 px steps, running time and mini clock."
+  - id: W07
+    name: dialogs
+    deps: [F04, W02]
+    track: done
+    status: imported
+    owns: ["src/app/dialog.rs"]
+    summary: "The dialogs: a file browser for tracks, skins and playlists, a URL prompt, a playlist saver and jump-to-file, with what each returns for the application to do."
+  - id: W08
+    name: application
+    deps: [A02, A03, A07, D01, F04, F05, S01, S02, S03, S04, W01, W02, W03, W04, W05, W06, W07]
+    track: done
+    status: imported
+    owns: ["src/app/mod.rs", "tests/xvfb.rs"]
+    summary: "The running application: three windows placed, dragged, docked and snapped, menus and dialogs, keys, playback news, settings and playlist saved, frames sent as changed spans; and its end-to-end tests on Xvfb."
+  - id: W09
+    name: crate-roots
+    deps: [A01, A02, A03, A04, A05, A06, A07, D01, D02, F01, F02, F03, F04, F05, S01, S04, W08]
+    track: done
+    status: imported
+    owns: ["src/lib.rs", "src/main.rs"]
+    summary: "The crate's roots: src/lib.rs declares the public modules, re-exports the decoder crate and denies unsafe code; src/main.rs is the binary's command line, which runs the App."
