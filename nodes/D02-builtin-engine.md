@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A01, A02, D01 | A07 | M |
+| done | A01, A02, D01, F04 | A07 | M |
 
 **Owns:** `src/builtin.rs`
 
@@ -36,7 +36,7 @@ session's `rate`. The engine speaks mpg123's `remote::Message`s, so the player c
   with no MPEG audio says so.
 
 It relies on D01 for decoding, on A02 for `engine::Notify` (and its tests on `engine::tests::scratch`) and on A01
-for `remote`'s messages and commands. It also uses `playlist::is_url`, in the `formats` area, not yet mapped.
+for `remote`'s messages and commands, and on F04 for `playlist::is_url`.
 
 ## Tests
 

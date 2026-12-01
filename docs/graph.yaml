@@ -22,14 +22,14 @@ nodes:
     summary: "phonolite-mpeg: minimp3 ported to safe Rust (MPEG-1/2/2.5, Layers I-III) with a per-subband equalizer, the Layer I test-signal encoder, the bench example, and the fixtures it is checked on against mpg123."
   - id: D02
     name: builtin-engine
-    deps: [A01, A02, D01]
+    deps: [A01, A02, D01, F04]
     track: done
     status: imported
     owns: ["src/builtin.rs"]
     summary: "The built-in decoder as an engine: probes ID3v1/ID3v2 and Xing/Info headers, decodes on a thread to stereo s16 at the session rate (resampling linearly), seeks, takes EQ commands, and speaks mpg123's remote messages."
   - id: A01
     name: remote-protocol
-    deps: []
+    deps: [F01]
     track: done
     status: imported
     owns: ["src/remote.rs"]
@@ -43,7 +43,7 @@ nodes:
     summary: "mpg123 as the decoder, one process per track in remote mode: replies on stderr read on a thread as messages, raw stereo s16 at the session rate on stdout, commands on stdin, kill and finish."
   - id: A03
     name: equalizer
-    deps: []
+    deps: [F01]
     track: done
     status: imported
     owns: ["src/eq.rs"]
