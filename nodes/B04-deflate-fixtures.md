@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | F02, F03 | none | S |
+| done | none | none | S |
 
 **Owns:** `tools/fixtures.py`
 
@@ -44,5 +44,8 @@ none: imported
 - `skin.zip` is not reproducible: its file entries carry the time of the run (the committed one has 2026-11-25),
   so regenerating it always changes its bytes, though not what F03's tests read from it.
 - The `.deflate` bytes depend on the zlib version; another version may compress differently, which F02's tests
-  accept as long as each fixture still has the block type it claims.
+  accept as long as each fixture still inflates to its sample and `text-l0`, `short-fixed` and `text-l9` still
+  start with a stored, a fixed and a dynamic block (the only block types they check).
 - The script and `src/inflate.rs` each hold a copy of `sample()`; they must change together.
+- The script uses no node's code: it writes F02's and F03's fixtures, and the `sample()` it mirrors is in F02's
+  tests. These are test-side ties (the role guard makes the script a test path), so F02 and F03 are not deps.

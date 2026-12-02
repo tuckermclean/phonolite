@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | B02, D01 | none | S |
+| done | B01, B02, D01 | none | S |
 
 **Owns:** `tools/bench-86box.sh`, `tools/86box/`
 

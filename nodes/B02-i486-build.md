@@ -10,10 +10,12 @@
 
 Imported from the code. The build that counts (SPEC.md's principle 2): phonolite for a 486, and its size budget.
 
-- **`targets/i486-monolith-linux-musl.json`**, a custom target (copied from Stele, its metadata says): 32-bit x86
-  Linux with static musl, `cpu` `i486` with MMX, SSE and SSE2 off (no CMPXCHG8B, x87 float in hardware; the 486SX's
-  missing FPU is a documented gap), LLVM target `i586-unknown-linux-musl`, atomics up to 32 bits, panics that
-  abort, static relocation, no position-independent executables, inline stack probes, linked by `gcc` with `-m32`.
+- **`targets/i486-monolith-linux-musl.json`**, a custom target (copied from Stele, the script's comment says; its
+  description calls it the Stele i486 floor): 32-bit x86 Linux with static musl, `cpu` `i486` with MMX, SSE and SSE2
+  off (no CMPXCHG8B, x87 float in hardware; the 486SX's missing FPU is a documented gap), LLVM target
+  `i586-unknown-linux-musl`, atomics up to 32 bits, panics that abort, static relocation, no position-independent
+  executables, inline stack probes, linked through a GNU cc with `-m32 -Wl,-melf_i386` (the script names
+  `i486-linux-musl-gcc`).
 - **`tools/build-i486.sh`**: outside the builder it re-runs itself in the monolith-builder image (pinned by digest,
   through podman), with the repository mounted and `../protolith` mounted read-only; `STRIP` (default `true`) is
   passed in. Inside (`INSIDE_BUILDER=1`) it builds `cargo +nightly-2026-07-15 build --release` for the target JSON

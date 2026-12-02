@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | W01, W08, W09 | none | S |
+| done | B01, W09 | none | S |
 
 **Owns:** `tools/check-windows.sh`
 
@@ -45,7 +45,9 @@ none: imported
 ## Risks
 
 - The positions are absolute numbers for a 1024x768 screen and the windows' current sizes and first-run placement
-  (W08), and the snap distance of W01; a change to any of them changes the expected positions here.
+  (W08), and the snap distance of W01; a change to any of them changes the expected positions here. The script
+  runs only W09's binary, built through B01's manifest, so W01 and W08 are not deps; W09 depends on W08, which
+  depends on W01.
 - It waits with fixed sleeps (3 s after a window manager announces itself, 3 s after starting phonolite, 0.4 s
   after a drag), so a slow machine can fail it without a bug.
 - The container installs whatever Debian trixie ships at the time, by tag; it is not reproducible.

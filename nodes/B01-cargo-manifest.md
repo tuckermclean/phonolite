@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | D01 | B02, B03 | S |
+| done | D01 | B02, B03, B06, B07, B08 | S |
 
 **Owns:** `Cargo.toml`, `rustfmt.toml`, `.gitignore`
 
@@ -11,15 +11,17 @@
 Imported from the code. The files at the repository root that say how the crate is built and formatted.
 
 - **`Cargo.toml`**, the manifest of the `phonolite` package (version 0.1.0, edition 2021, `rust-version = "1.75"`,
-  licence `(MIT OR Apache-2.0) AND OFL-1.1`) and of the workspace. Its two dependencies, by design: `phonolite-mpeg`
-  (D01, the decoder crate at `mpeg/`, a path dependency) and protolith (a path dependency on `../protolith`, default
-  features off, the features `x11`, `bmp`, `ui` and `font-terminus-12`). The workspace's members are the package
-  and `mpeg`. The release profile builds for size: `opt-level = "z"`, fat LTO, one codegen unit, panics that abort,
-  symbols stripped; the `phonolite-mpeg` package alone is built at `opt-level = 3` (the decoder is the hot loop).
+  licence `(MIT OR Apache-2.0) AND OFL-1.1`) and of the workspace. Its comment calls protolith the "one dependency,
+  by design" (a path dependency on `../protolith`, default features off, the features `x11`, `bmp`, `ui` and
+  `font-terminus-12`), "plus `phonolite-mpeg`" (D01, the decoder crate at `mpeg/`, a path dependency in this
+  repository). The workspace's members are the package and `mpeg`. The release profile builds for size:
+  `opt-level = "z"`, fat LTO, one codegen unit, panics that abort, symbols stripped; the `phonolite-mpeg` package
+  alone is built at `opt-level = 3` (the decoder is the hot loop).
   The library, the binary and the examples are found by Cargo's conventions (`src/lib.rs`, `src/main.rs`,
   `examples/`); the manifest names no target.
-- **`rustfmt.toml`**: `max_width = 160` and `use_small_heuristics = "Max"`, which `cargo fmt --all --check` (CI's
-  first step and AGENTS.md's pre-commit gate) holds every Rust file to.
+- **`rustfmt.toml`**: `max_width = 160` and `use_small_heuristics = "Max"`, which `cargo fmt --all --check` (the
+  first command of CI's `gate` run step and of AGENTS.md's gate) holds every Rust file to, except
+  `mpeg/src/tables.rs`, which D01 declares `#[rustfmt::skip]`.
 - **`.gitignore`**: Cargo's `/target` and the i486 build's `/target-i486` (B02).
 
 ## Tests

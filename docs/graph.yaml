@@ -222,35 +222,35 @@ nodes:
     summary: "CI on every push and PR: the gate job on stable and 1.75 (fmt, clippy, doc, cargo test --workspace, ten stress runs) beside a protolith checkout, and the i486 job (tools/build-i486.sh in the builder image, binary uploaded)."
   - id: B04
     name: deflate-fixtures
-    deps: [F02, F03]
+    deps: []
     track: done
     status: imported
     owns: ["tools/fixtures.py"]
     summary: "tools/fixtures.py: the deterministic sample data, compressed by Python's zlib into tests/data/*.deflate, and the skin-shaped tests/data/skin.zip."
   - id: B05
     name: mpeg-generators
-    deps: [D01]
+    deps: []
     track: done
     status: imported
     owns: ["tools/mpeg-*"]
     summary: "The decoder's generators: the seeded test signals, their encoding by LAME and ffmpeg in a container into tests/data/mpeg/, and the extraction of mpeg/src/tables.rs from minimp3.h."
   - id: B06
     name: decoder-bench
-    deps: [B02, D01]
+    deps: [B01, B02, D01]
     track: done
     status: imported
     owns: ["tools/bench-86box.sh", "tools/86box/"]
     summary: "The by-hand decoder bench: the bench example built for the i486 and booted with The Monolith's kernel in 86Box on a 486SP3G board, per CPU, reporting each fixture's speed as a multiple of real time."
   - id: B07
     name: window-check
-    deps: [W01, W08, W09]
+    deps: [B01, W09]
     track: done
     status: imported
     owns: ["tools/check-windows.sh"]
     summary: "The by-hand window check: the release binary on Xvfb in a container, with no window manager and five of them, dragged with xdotool; first-run docking, pulling off, snapping and carrying checked by position."
   - id: B08
     name: pulse-check
-    deps: [A05]
+    deps: [A05, B01]
     track: done
     status: imported
     owns: ["tools/check-pulse.sh"]

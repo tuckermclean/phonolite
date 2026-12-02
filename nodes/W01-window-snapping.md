@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | B07, W08 | S |
+| done | none | W08 | S |
 
 **Owns:** `src/app/snap.rs`
 

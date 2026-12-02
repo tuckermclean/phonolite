@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | D01 | none | S |
+| done | none | none | S |
 
 **Owns:** `tools/mpeg-*`
 
@@ -52,3 +52,5 @@ none: imported
   `minimp3.h` it came from, which is not in the repository.
 - The container image is named by tag (`alpine:3.20`), not by digest, and the packages are whatever that release
   ships.
+- The scripts use no node's code: they write D01's fixtures and print D01's `mpeg/src/tables.rs`, and the role
+  guard makes all three test paths, so D01 is not a dep.

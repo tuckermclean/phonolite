@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A05 | none | S |
+| done | A05, B01 | none | S |
 
 **Owns:** `tools/check-pulse.sh`
 

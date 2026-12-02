@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A03, A07, F04, F05, S01, S02, S03, S04, W01, W02, W03, W04, W05, W06, W07 | B07, W09 | L |
+| done | A03, A07, F04, F05, S01, S02, S03, S04, W01, W02, W03, W04, W05, W06, W07 | W09 | L |
 
 **Owns:** `src/app/mod.rs`, `tests/xvfb.rs`
 

@@ -29,7 +29,7 @@ socket; constants and field orders follow PulseAudio's `native-common.h`, `tagst
   the stream is an error. **`Control`**: dropping it hangs up (the server drops what it queued); `finish` drains
   the stream in the background, then hangs up.
 - **`examples/pulse-tone.rs`** plays one second of a 440 Hz tone through this client, to the socket given as its
-  argument or found by `server_path`; `tools/check-pulse.sh` (the `build` area) runs it against real PulseAudio
+  argument or found by `server_path`; `tools/check-pulse.sh` (B08) runs it against real PulseAudio
   and PipeWire in containers.
 
 ## Tests
