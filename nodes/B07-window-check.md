@@ -48,6 +48,7 @@ none: imported
   (W08), and the snap distance of W01; a change to any of them changes the expected positions here. The script
   runs only W09's binary, built through B01's manifest, so W01 and W08 are not deps; W09 depends on W08, which
   depends on W01.
-- It waits with fixed sleeps (3 s after a window manager announces itself, 3 s after starting phonolite, 0.4 s
-  after a drag), so a slow machine can fail it without a bug.
+- It waits with fixed sleeps (1 s after starting Xvfb; up to 3 s polling for a window manager, then 3 s more
+  whether or not one announced itself; 3 s after starting phonolite; 0.4 s after a drag), so a slow
+  machine can fail it without a bug.
 - The container installs whatever Debian trixie ships at the time, by tag; it is not reproducible.

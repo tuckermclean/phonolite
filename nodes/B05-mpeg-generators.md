@@ -13,8 +13,8 @@ paths for the role guard (`.noodlebot/roles.yaml`'s `tools/mpeg-*`), so only a t
 
 - **`tools/mpeg-signals.py <dir>`** writes the source signals as 16-bit PCM WAV files into the directory: `music.wav`
   (two chords, the left with vibrato, 0.5 s stereo at 44100 Hz), `clicks.wav` (decaying noise clicks every 0.1 s, for
-  short blocks), `noise.wav` (a sweep with noise), `mono.wav` (a 300 Hz tone switching between full and a fifth of its level every 50 ms, mono), `music22.wav` (the
-  music at 22050 Hz) and `music8.wav` (its left channel at 8000 Hz, mono). Its noise is seeded (`random.Random(7)`),
+  short blocks), `noise.wav` (a sweep with noise), `mono.wav` (a 300 Hz tone switching between full and a fifth of its level every
+  50 ms, mono), `music22.wav` (the music at 22050 Hz) and `music8.wav` (its left channel at 8000 Hz, mono). Its noise is seeded (`random.Random(7)`),
   so it writes the same files every run.
 - **`tools/mpeg-fixtures.sh`**, run from the repository root, regenerates `tests/data/mpeg/`: it writes the signals
   to a scratch directory and encodes them in a throwaway Alpine 3.20 container (podman) with LAME 3.100 and ffmpeg's

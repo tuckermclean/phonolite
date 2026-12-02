@@ -38,7 +38,7 @@ none: imported
 
 - **B02-AC-1** — The target JSON describes a static musl i486 target: `arch` `x86`, `cpu` `i486`, `features` `-mmx,-sse,-sse2`, `llvm-target` `i586-unknown-linux-musl`, `env` `musl`, `crt-static-default` true, `max-atomic-width` 32, `panic-strategy` `abort`, `relocation-model` `static`, `position-independent-executables` false, `target-pointer-width` 32. *Verify:* unpinned (no test reads it; CI's `i486` job builds with it).
 - **B02-AC-2** — `tools/build-i486.sh` builds the release binary for the target JSON with nightly-2026-07-15, std rebuilt (`-Zbuild-std=std,panic_abort`), `-Cpanic=immediate-abort` and `-Cforce-unwind-tables=no`, against an empty `libunwind.a`, into `target-i486/`; outside the builder image it runs itself in that image (pinned by digest) through podman with `../protolith` mounted read-only. *Verify:* unpinned (needs podman and the builder image; CI's `i486` job runs it).
-- **B02-AC-3** — With `STRIP=true` (the default) the script exits 1 with `phonolite is <size> bytes, over the 520000-byte budget` on stderr when the binary is larger than 520000 bytes; with `STRIP=false` it checks no budget. *Verify:* unpinned (not run here; CI's `i486` job fails on it).
+- **B02-AC-3** — With `STRIP=true` (the default when run outside the builder; inside, `set -u` stops the script with `STRIP` unset) the script exits 1 with `phonolite is <size> bytes, over the 520000-byte budget` on stderr when the binary is larger than 520000 bytes; with `STRIP=false` it checks no budget. *Verify:* unpinned (not run here; CI's `i486` job fails on it).
 
 ## Risks
 

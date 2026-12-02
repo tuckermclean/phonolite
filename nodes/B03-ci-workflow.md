@@ -47,3 +47,5 @@ none: imported
   together.
 - The actions are pinned by major version (`actions/checkout@v4`, `actions/upload-artifact@v4`) and
   `dtolnay/rust-toolchain@master` by branch, not by commit.
+- The stress loop differs from AGENTS.md's copy of the gate: CI's ends a failing run with `|| exit 1`, AGENTS.md's
+  with `|| break`, so locally a failing stress run stops the loop without failing the gate's shell.
