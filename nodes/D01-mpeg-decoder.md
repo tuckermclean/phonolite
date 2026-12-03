@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A02, A07, D02, W09 | L |
+| done | none | A02, A07, B01, B06, D02, W09 | L |
 
 **Owns:** `mpeg/`, `tests/data/mpeg/`
 

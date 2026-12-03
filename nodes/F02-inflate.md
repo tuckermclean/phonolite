@@ -24,7 +24,7 @@ rather than fast. It also holds `crc32`, the IEEE CRC-32 of ZIP and PNG.
 - **`crc32(data)`**: bitwise, polynomial `0xEDB88320`.
 - **The fixtures** `tests/data/*.deflate` are deterministic sample data (`text`, `random` and `runs`) compressed
   by Python's zlib, an independent DEFLATE implementation, at several levels and strategies so that every block
-  type occurs. `tools/fixtures.py` (the `build` area) generates them; the test's `sample()` regenerates the
+  type occurs. `tools/fixtures.py` (B04) generates them; the test's `sample()` regenerates the
   uncompressed side, which is not committed. F03's `zip` tests share that `sample()`.
 
 ## Tests
