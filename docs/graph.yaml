@@ -317,7 +317,7 @@ nodes:
     name: unsafe-guard-examples
     deps: [A04]
     track: now
-    owns: ["tests/unsafe_guard.rs"]
+    owns: ["tests/unsafe_guard.rs", "tests/oss_pins.rs"]
     summary: "The unsafe guard also scans examples/, mpeg/examples/ and any other folder of Rust sources in the repository, and a test shows it failing on a scratch example that uses unsafe."
   - id: F06
     name: decimal-overflow
