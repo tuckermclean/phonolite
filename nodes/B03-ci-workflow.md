@@ -33,8 +33,8 @@ none: imported
 
 ## Gate
 
-- **B03-AC-1** — The `gate` job runs on push and pull request for Rust `stable` and `1.75`, with `PHONOLITE_REQUIRE_MPG123=1` and `PHONOLITE_REQUIRE_XVFB=1`, protolith checked out beside the repository, and `mpg123`, `xvfb` and `x11-utils` installed; its run step is `cargo fmt --all --check`, clippy with `-D warnings` on the workspace's targets, `cargo doc --workspace --no-deps` with `-D warnings`, `cargo test --workspace`, and ten stress runs with `--test-threads=16`. *Verify:* unpinned (runs only on the forge).
-- **B03-AC-2** — The `i486` job runs `INSIDE_BUILDER=1 STRIP=true sh tools/build-i486.sh` in the monolith-builder image pinned by the same digest as `tools/build-i486.sh`, with protolith beside the repository, and uploads the binary as `phonolite-i486`. *Verify:* unpinned (runs only on the forge).
+- **B03-AC-1** — The `gate` job runs on push and pull request for Rust `stable` and `1.75`, with `PHONOLITE_REQUIRE_MPG123=1` and `PHONOLITE_REQUIRE_XVFB=1`, protolith checked out beside the repository, and `mpg123`, `xvfb` and `x11-utils` installed; its run step is `cargo fmt --all --check`, clippy with `-D warnings` on the workspace's targets, `cargo doc --workspace --no-deps` with `-D warnings`, `cargo test --workspace`, and ten stress runs with `--test-threads=16`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --test ci_workflow -- b03_ac1_` passes (pinned by B09: the workflow's text; the jobs themselves run only on the forge).
+- **B03-AC-2** — The `i486` job runs `INSIDE_BUILDER=1 STRIP=true sh tools/build-i486.sh` in the monolith-builder image pinned by the same digest as `tools/build-i486.sh`, with protolith beside the repository, and uploads the binary as `phonolite-i486`. *Verify:* `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --test ci_workflow -- b03_ac2_` passes (pinned by B09: the workflow's text; the job itself runs only on the forge).
 
 ## Risks
 
