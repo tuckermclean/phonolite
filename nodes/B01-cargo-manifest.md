@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | D01 | B02, B03, B06, B07, B08 | S |
+| done | D01 | B02, B03, B06, B07, B08, B10 | S |
 
 **Owns:** `Cargo.toml`, `rustfmt.toml`, `.gitignore`
 

@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | A03, A07, S01, S02, S04 | W03, W04, W05, W06, W08 | S |
+| done | A03, A07, S01, S02, S04 | W03, W04, W05, W06, W08, W12 | S |
 
 **Owns:** `src/app/common.rs`
 
