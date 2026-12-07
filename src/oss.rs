@@ -6,8 +6,8 @@
 //! **The only `unsafe` code in phonolite is here**, in `ioctl_int` and
 //! `ioctl_none`: libc's `ioctl` (std links libc already), called with
 //! the five OSS requests below, each of which passes at most one `int`.
-//! Setting the format needs an ioctl; there is no safe route. A test keeps
-//! `unsafe` out of every other file.
+//! Setting the format needs an ioctl; there is no safe route. [`unsafe_guard`]
+//! keeps `unsafe` out of every other Rust source in the repository.
 //!
 //! The device is exclusive: no mixing with other programs (dmix lives in
 //! alsa-lib, which `/dev/dsp` bypasses). Where a sound server runs,
@@ -146,6 +146,53 @@ impl Drop for Control {
 pub fn exists(path: &Path) -> bool {
     use std::os::unix::fs::FileTypeExt;
     std::fs::metadata(path).is_ok_and(|m| m.file_type().is_char_device())
+}
+
+/// The guard for the rule that only `src/oss.rs` may use `unsafe`: scans
+/// every `.rs` file under `root`, in every folder but the root's build output
+/// (`root/target`, `root/target-*`) and `.git`, and fails if a
+/// line other than in `root/src/oss.rs` has the word `unsafe` without
+/// `unsafe_code` (the lint settings name it). Returns the files scanned;
+/// the error names each offending file and its lines.
+pub fn unsafe_guard(root: &Path) -> Result<Vec<std::path::PathBuf>, String> {
+    fn walk(dir: &Path, top: bool, out: &mut Vec<std::path::PathBuf>) -> Result<(), String> {
+        let rd = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        for e in rd {
+            let e = e.map_err(|e| format!("{}: {e}", dir.display()))?;
+            let p = e.path();
+            let t = e.file_type().map_err(|e| format!("{}: {e}", p.display()))?;
+            let name = e.file_name();
+            let name = name.to_string_lossy();
+            if t.is_dir() {
+                let build = top && (name == "target" || name.starts_with("target-"));
+                if name != ".git" && !build {
+                    walk(&p, false, out)?;
+                }
+            } else if t.is_file() && p.extension().is_some_and(|x| x == "rs") {
+                out.push(p);
+            }
+        }
+        Ok(())
+    }
+    let mut files = Vec::new();
+    walk(root, true, &mut files)?;
+    files.sort();
+    let skip = root.join("src").join("oss.rs");
+    let mut errs = Vec::new();
+    for f in files.iter().filter(|f| **f != skip) {
+        let text = std::fs::read_to_string(f).map_err(|e| format!("{}: {e}", f.display()))?;
+        for (n, l) in text.lines().enumerate() {
+            let word = l.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == "unsafe");
+            if word && !l.contains("unsafe_code") {
+                errs.push(format!("{}:{}: {}", f.strip_prefix(root).unwrap_or(f).display(), n + 1, l.trim()));
+            }
+        }
+    }
+    if errs.is_empty() {
+        Ok(files)
+    } else {
+        Err(errs.join("\n"))
+    }
 }
 
 #[cfg(test)]

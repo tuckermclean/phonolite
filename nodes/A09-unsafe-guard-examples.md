@@ -4,7 +4,7 @@
 |---|---|---|---|
 | now | A04 | none | S |
 
-**Owns:** `tests/unsafe_guard.rs`
+**Owns:** `tests/unsafe_guard.rs`, `tests/oss_pins.rs` (the pins of A04-AC-6's device-free parts)
 **Resolves:** #10
 
 ## Purpose
