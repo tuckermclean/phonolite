@@ -22,7 +22,7 @@ jobs:
         with:
           repository: tuckermclean/protolith
           path: protolith
-      - run: sudo apt-get update && sudo apt-get install -y mpg123 xvfb x11-utils
+      - run: sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -o Acquire::Retries=3 -y mpg123 xvfb x11-utils
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.rust }}
