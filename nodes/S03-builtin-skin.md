@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | S02 | S04, W08 | M |
+| done | S02 | S04, S05, W08 | M |
 
 **Owns:** `src/skin/builtin.rs`
 

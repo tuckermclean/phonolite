@@ -2,7 +2,7 @@
 
 | Track | Deps | Unlocks | Size |
 |---|---|---|---|
-| done | none | A01, A03, F04, F05, S01, W09 | S |
+| done | none | A01, A03, F04, F05, F06, S01, W09 | S |
 
 **Owns:** `src/num.rs`
 
