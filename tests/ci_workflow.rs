@@ -112,6 +112,23 @@ fn b03_ac2_i486_uploads_the_binary_as_phonolite_i486() {
     );
 }
 
+#[test]
+fn b03_ac1_gate_toolchain_is_the_matrix_rust() {
+    let job = block(&read(".github/workflows/ci.yml"), "  gate:");
+    assert!(
+        has_pair(&job, "- uses: dtolnay/rust-toolchain@master", "with:") && has_pair(&job, "with:", "toolchain: ${{ matrix.rust }}"),
+        "B03-AC-1: the gate does not install the matrix's rust toolchain"
+    );
+}
+
+#[test]
+fn b03_ac2_i486_uploads_the_built_binary() {
+    let job = block(&read(".github/workflows/ci.yml"), "  i486:");
+    assert!(
+        has_pair(&job, "name: phonolite-i486", "path: phonolite/target-i486/i486-monolith-linux-musl/release/phonolite"),
+        "B03-AC-2: the upload does not carry the built binary"
+    );
+}
 // ---- B09: every apt-get update and install of a workflow retries a failed download ----
 
 /// The retry count `n` of an `-o Acquire::Retries=<n>` (or `-oAcquire::Retries=<n>`) option among the words of a call.
