@@ -148,13 +148,14 @@ pub fn exists(path: &Path) -> bool {
     std::fs::metadata(path).is_ok_and(|m| m.file_type().is_char_device())
 }
 
-/// The guard behind that rule: scans every `.rs` file under `root`, in every
-/// folder but build output (`target`, `target-*`) and `.git`, and fails if a
+/// The guard for the rule that only `src/oss.rs` may use `unsafe`: scans
+/// every `.rs` file under `root`, in every folder but the root's build output
+/// (`root/target`, `root/target-*`) and `.git`, and fails if a
 /// line other than in `root/src/oss.rs` has the word `unsafe` without
 /// `unsafe_code` (the lint settings name it). Returns the files scanned;
 /// the error names each offending file and its lines.
 pub fn unsafe_guard(root: &Path) -> Result<Vec<std::path::PathBuf>, String> {
-    fn walk(dir: &Path, out: &mut Vec<std::path::PathBuf>) -> Result<(), String> {
+    fn walk(dir: &Path, top: bool, out: &mut Vec<std::path::PathBuf>) -> Result<(), String> {
         let rd = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         for e in rd {
             let e = e.map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -163,8 +164,9 @@ pub fn unsafe_guard(root: &Path) -> Result<Vec<std::path::PathBuf>, String> {
             let name = e.file_name();
             let name = name.to_string_lossy();
             if t.is_dir() {
-                if name != ".git" && name != "target" && !name.starts_with("target-") {
-                    walk(&p, out)?;
+                let build = top && (name == "target" || name.starts_with("target-"));
+                if name != ".git" && !build {
+                    walk(&p, false, out)?;
                 }
             } else if t.is_file() && p.extension().is_some_and(|x| x == "rs") {
                 out.push(p);
@@ -173,7 +175,7 @@ pub fn unsafe_guard(root: &Path) -> Result<Vec<std::path::PathBuf>, String> {
         Ok(())
     }
     let mut files = Vec::new();
-    walk(root, &mut files)?;
+    walk(root, true, &mut files)?;
     files.sort();
     let skip = root.join("src").join("oss.rs");
     let mut errs = Vec::new();
