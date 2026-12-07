@@ -106,3 +106,38 @@ fn guard_exempts_the_oss_module() {
     s.write("src/other.rs", &offending());
     assert!(unsafe_guard(&s.0).is_err(), "A09 Change 1: only src/oss.rs is exempt");
 }
+
+#[test]
+fn guard_catches_every_form_of_the_word() {
+    // A09-AC-1 / A09-AC-3: any line naming the word fails, whatever the form; a line also naming unsafe_code passes.
+    let kw = ["un", "safe"].concat();
+    let forms = [
+        ("fn", format!("{kw} fn f() {{}}\n")),
+        ("impl", format!("{kw} impl Send for X {{}}\n")),
+        ("comment", format!("// the {kw} word\n")),
+        ("string", format!("const S: &str = \"{kw}\";\n")),
+    ];
+    for (name, text) in &forms {
+        let s = Scratch::new(&format!("form-{name}"));
+        s.write("src/lib.rs", clean());
+        s.write("examples/e.rs", text);
+        let err = unsafe_guard(&s.0).expect_err(&format!("A09-AC-1: the {name} form must fail the guard"));
+        assert!(err.contains("examples/e.rs"), "A09-AC-1: the message names the file for the {name} form: {err}");
+    }
+    let s = Scratch::new("form-code");
+    s.write("src/lib.rs", clean());
+    s.write("examples/e.rs", &format!("#![allow(unsafe_code)] // {kw}\n"));
+    unsafe_guard(&s.0).unwrap_or_else(|e| panic!("A09-AC-3: a line naming unsafe_code passes: {e}"));
+}
+
+#[test]
+fn guard_scans_nested_folders_named_like_build_output() {
+    // A09 Change 1: only the root's target*/ is build output; a nested one holds the repository's own sources.
+    for rel in ["examples/target/main.rs", "examples/target-x/main.rs", "tools/target-x/y.rs"] {
+        let s = Scratch::new(&format!("nested-{}", rel.replace('/', "-")));
+        s.write("src/lib.rs", clean());
+        s.write(rel, &offending());
+        let err = unsafe_guard(&s.0).expect_err(&format!("A09 Change 1: a nested {rel} must be scanned"));
+        assert!(err.contains(rel), "A09 Change 1: the message names {rel}: {err}");
+    }
+}
