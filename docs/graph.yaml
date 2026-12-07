@@ -214,7 +214,7 @@ nodes:
     name: ci-workflow
     deps: [B01, B02]
     track: done
-    status: imported
+    status: pinned
     owns: [".github/"]
     summary: "CI on every push and PR: the gate job on stable and 1.75 (fmt, clippy, doc, cargo test --workspace, ten stress runs) beside a protolith checkout, and the i486 job (tools/build-i486.sh in the builder image, binary uploaded)."
   - id: B04
