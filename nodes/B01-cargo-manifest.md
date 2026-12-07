@@ -35,8 +35,8 @@ none: imported
 
 ## Gate
 
-- **B01-AC-1** — `Cargo.toml` declares the package `phonolite` 0.1.0, edition 2021, `rust-version = "1.75"`, licence `(MIT OR Apache-2.0) AND OFL-1.1`, with exactly two dependencies: `phonolite-mpeg` at the path `mpeg` and protolith at the path `../protolith` with default features off and the features `x11`, `bmp`, `ui` and `font-terminus-12`; the workspace's members are the package and `mpeg`. *Verify:* unpinned (no test reads the manifest; a missing dependency or feature breaks the build rather than failing a named test).
-- **B01-AC-2** — The release profile has `opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` and `strip = true`, and builds the `phonolite-mpeg` package at `opt-level = 3`. *Verify:* unpinned (the tests run the dev profile; only B02's size budget, in CI's `i486` job, notices a release build that grew).
+- **B01-AC-1** — `Cargo.toml` declares the package `phonolite` 0.1.0, edition 2021, `rust-version = "1.75"`, licence `(MIT OR Apache-2.0) AND OFL-1.1`, with exactly two dependencies: `phonolite-mpeg` at the path `mpeg` and protolith at the path `../protolith` with default features off and the features `x11`, `bmp`, `ui` and `font-terminus-12`; the workspace's members are the package and `mpeg`. *Verify:* pinned (B10): `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --test manifest -- b01_ac1_` passes (`tests/manifest.rs` reads the manifest as text).
+- **B01-AC-2** — The release profile has `opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` and `strip = true`, and builds the `phonolite-mpeg` package at `opt-level = 3`. *Verify:* pinned (B10): `PHONOLITE_REQUIRE_MPG123=1 PHONOLITE_REQUIRE_XVFB=1 cargo test --test manifest -- b01_ac2_` passes (`tests/manifest.rs` reads the manifest as text).
 - **B01-AC-3** — `rustfmt.toml` sets `max_width = 160` and `use_small_heuristics = "Max"`, and `.gitignore` ignores `/target` and `/target-i486`. *Verify:* unpinned (no test reads them; CI's `cargo fmt --all --check` step depends on the first).
 
 ## Risks
