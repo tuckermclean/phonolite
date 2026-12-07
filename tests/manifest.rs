@@ -123,3 +123,14 @@ fn b10_ac2_license_comment_names_mpeg_folder() {
     assert!(!comment.is_empty(), "B10-AC-2 no comment above the license line");
     assert!(comment.replace("src/mpeg/", "").contains("mpeg/"), "B10-AC-2 license comment does not name mpeg/ as the decoder's folder: {comment}");
 }
+
+#[test]
+fn b10_ac1_description_names_classic_skins() {
+    let description = get("package", "description");
+    let classic = description.find("classic");
+    let skins = description.rfind("skins");
+    assert!(
+        matches!((classic, skins), (Some(c), Some(s)) if c < s),
+        "B10-AC-1 description does not name `classic` skins (`classic` before `skins`): {description}"
+    );
+}
