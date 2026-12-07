@@ -134,3 +134,10 @@ fn b10_ac1_description_names_classic_skins() {
         "B10-AC-1 description does not name `classic` skins (`classic` before `skins`): {description}"
     );
 }
+
+#[test]
+fn b01_ac1_no_other_dependency_tables() {
+    for line in MANIFEST.lines().map(str::trim).filter(|l| l.starts_with('[')) {
+        assert!(line == "[dependencies]" || !line.contains("dependencies"), "B01-AC-1 Cargo.toml has a dependency table besides [dependencies]: {line}");
+    }
+}
