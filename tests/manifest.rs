@@ -83,3 +83,43 @@ fn b01_ac2_decoder_built_for_speed() {
     let profile = section("profile.release.package.phonolite-mpeg");
     assert_eq!(profile, [("opt-level".to_string(), "3".to_string())], "B01-AC-2 phonolite-mpeg opt-level");
 }
+
+/// The run of `#` comment lines immediately above the `license =` line, joined by newlines.
+fn license_comment() -> String {
+    let lines: Vec<&str> = MANIFEST.lines().collect();
+    let at = lines.iter().position(|l| l.trim_start().starts_with("license =")).expect("no `license =` line");
+    let mut run: Vec<&str> = lines[..at].iter().rev().take_while(|l| l.trim_start().starts_with('#')).copied().collect();
+    run.reverse();
+    run.join("\n")
+}
+
+#[test]
+fn b10_ac1_description_is_not_a_frontend_to_mpg123() {
+    let description = get("package", "description");
+    assert!(!description.contains("frontend to mpg123"), "B10-AC-1 description still says it is a frontend to mpg123: {description}");
+}
+
+#[test]
+fn b10_ac1_description_names_x11_skins_and_protolith() {
+    let description = get("package", "description");
+    for word in ["X11", "classic", "skin", "protolith"] {
+        assert!(description.contains(word), "B10-AC-1 description does not mention `{word}`: {description}");
+    }
+}
+
+#[test]
+fn b10_ac2_no_stale_decoder_path_in_manifest() {
+    assert!(!MANIFEST.contains("src/mpeg/"), "B10-AC-2 Cargo.toml still says src/mpeg/");
+}
+
+#[test]
+fn b10_ac2_no_audio_is_mpg123s_job() {
+    assert!(!MANIFEST.contains("Audio is mpg123's job"), "B10-AC-2 Cargo.toml still says Audio is mpg123's job");
+}
+
+#[test]
+fn b10_ac2_license_comment_names_mpeg_folder() {
+    let comment = license_comment();
+    assert!(!comment.is_empty(), "B10-AC-2 no comment above the license line");
+    assert!(comment.replace("src/mpeg/", "").contains("mpeg/"), "B10-AC-2 license comment does not name mpeg/ as the decoder's folder: {comment}");
+}
