@@ -2,15 +2,17 @@
 //! decimal text in and out without std's general float formatting and
 //! parsing (~24 KB), and `ln`/`exp`/`sin`/`cos` without musl's libm
 //! (~17 KB). Each covers only what phonolite needs, accurately: plain
-//! decimals (no exponents, at most 18 digits), and the elementary
+//! decimals (no exponents, 18 digits or decimal places), and the elementary
 //! functions on the modest ranges the equalizer and visualizer use.
 
 use std::f64::consts::{FRAC_PI_2, LN_2};
 
 /// Parse a plain decimal: optional sign, digits, optional point and
-/// digits ("-3.5", "2.02", "50.000000", "7."). Digits past the 18th are
-/// ignored. Correctly rounded: an integer below 2^53 divided by an exact
-/// power of ten.
+/// digits ("-3.5", "2.02", "50.000000", "7."). Fraction digits past the
+/// 18th decimal place or past the 18th significant digit, whichever comes
+/// first, are ignored (so "0.0000000000000000001" reads as 0); an integer
+/// part past 18 significant digits gives `None`. Never panics. Correctly
+/// rounded: an integer below 2^53 divided by an exact power of ten.
 pub fn parse_decimal(s: &str) -> Option<f64> {
     let s = s.trim();
     let (neg, body) = match s.as_bytes().first()? {
@@ -26,7 +28,7 @@ pub fn parse_decimal(s: &str) -> Option<f64> {
     let mut digits = 0;
     let mut scale = 0;
     for (b, is_frac) in int.bytes().map(|b| (b, false)).chain(frac.bytes().map(|b| (b, true))) {
-        if digits == 18 {
+        if digits == 18 || scale == 18 {
             if is_frac {
                 break;
             }
