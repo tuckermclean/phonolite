@@ -141,3 +141,28 @@ fn guard_scans_nested_folders_named_like_build_output() {
         assert!(err.contains(rel), "A09 Change 1: the message names {rel}: {err}");
     }
 }
+
+#[test]
+fn guard_exempts_only_the_root_src_oss_file() {
+    // A09-AC-1: "outside src/oss.rs" means the one file at the root, not any file of that name.
+    for rel in ["mpeg/src/oss.rs", "tools/oss.rs"] {
+        let s = Scratch::new(&format!("oss-name-{}", rel.replace('/', "-")));
+        s.write("src/lib.rs", clean());
+        s.write("src/oss.rs", &offending());
+        s.write(rel, &offending());
+        let err = unsafe_guard(&s.0).expect_err(&format!("A09-AC-1: {rel} is not exempt"));
+        assert!(err.contains(rel), "A09-AC-1: the message names {rel}: {err}");
+    }
+}
+
+#[test]
+fn guard_scans_hidden_folders_other_than_git() {
+    // A09-AC-1: every .rs file outside build output is scanned, a hidden folder's too.
+    let s = Scratch::new("hidden");
+    s.write("src/lib.rs", clean());
+    s.write(".git/x/y.rs", &offending());
+    unsafe_guard(&s.0).unwrap_or_else(|e| panic!("A09-AC-1: .git is skipped: {e}"));
+    s.write(".github/x/y.rs", &offending());
+    let err = unsafe_guard(&s.0).expect_err("A09-AC-1: a block in a hidden folder must fail the guard");
+    assert!(err.contains(".github/x/y.rs"), "A09-AC-1: the message names the file: {err}");
+}
