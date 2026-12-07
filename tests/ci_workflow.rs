@@ -111,3 +111,102 @@ fn b03_ac2_i486_uploads_the_binary_as_phonolite_i486() {
         "B03-AC-2: no upload-artifact named phonolite-i486"
     );
 }
+
+// ---- B09: every apt-get update and install of a workflow retries a failed download ----
+
+/// The retry count `n` of an `-o Acquire::Retries=<n>` (or `-oAcquire::Retries=<n>`) option among the words of a call.
+fn retries_of(words: &[&str]) -> Option<u32> {
+    const KEY: &str = "Acquire::Retries=";
+    words.iter().enumerate().find_map(|(i, w)| {
+        let value = if *w == "-o" { words.get(i + 1)?.strip_prefix(KEY) } else { w.strip_prefix("-o")?.strip_prefix(KEY) };
+        value?.parse().ok()
+    })
+}
+
+/// Every `apt-get update` and `apt-get install` call of a workflow text that lacks `-o Acquire::Retries=<n>` with n >= 3,
+/// as a message naming its 1-based line number and the line. The second element counts the calls found.
+fn apt_retry_scan(text: &str) -> (Vec<String>, usize) {
+    let mut problems = Vec::new();
+    let mut calls = 0;
+    for (i, line) in text.lines().enumerate() {
+        if line.trim_start().starts_with('#') {
+            continue;
+        }
+        for call in line.replace("&&", ";").replace("||", ";").split(';') {
+            let words: Vec<&str> = call.split_whitespace().collect();
+            let Some(at) = words.iter().position(|w| *w == "apt-get") else { continue };
+            let Some(verb) = words[at + 1..].iter().find(|w| **w == "update" || **w == "install") else { continue };
+            calls += 1;
+            if !retries_of(&words).is_some_and(|n| n >= 3) {
+                problems.push(format!("line {}: `apt-get {verb}` lacks `-o Acquire::Retries=<n>` with n >= 3: {}", i + 1, line.trim()));
+            }
+        }
+    }
+    (problems, calls)
+}
+
+fn apt_retry_problems(text: &str) -> Vec<String> {
+    apt_retry_scan(text).0
+}
+
+#[test]
+fn b09_ac1_every_workflow_apt_get_call_retries() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    let mut problems = Vec::new();
+    let mut calls = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|e| e.to_str()) != Some("yml") {
+            continue;
+        }
+        let (found, n) = apt_retry_scan(&std::fs::read_to_string(&path).unwrap());
+        calls += n;
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        problems.extend(found.into_iter().map(|p| format!("{name}: {p}")));
+    }
+    assert!(calls > 0, "B09-AC-1: no apt-get update or install found in .github/workflows/*.yml");
+    assert!(problems.is_empty(), "B09-AC-1: apt-get calls without the retry option:\n{}", problems.join("\n"));
+}
+
+#[test]
+fn b09_ac2_install_without_the_option_is_named() {
+    let text = "steps:\n  - run: sudo apt-get update -o Acquire::Retries=3\n  - run: sudo apt-get install -y mpg123\n";
+    let p = apt_retry_problems(text);
+    assert_eq!(p.len(), 1, "B09-AC-2: {p:?}");
+    assert!(p[0].contains("line 3") && p[0].contains("apt-get install -y mpg123"), "B09-AC-2: {p:?}");
+}
+
+#[test]
+fn b09_ac2_update_without_the_option_is_named() {
+    let text = "steps:\n  - run: sudo apt-get update\n  - run: sudo apt-get -o Acquire::Retries=3 install -y mpg123\n";
+    let p = apt_retry_problems(text);
+    assert_eq!(p.len(), 1, "B09-AC-2: {p:?}");
+    assert!(p[0].contains("line 2") && p[0].contains("sudo apt-get update"), "B09-AC-2: {p:?}");
+}
+
+#[test]
+fn b09_ac2_both_with_the_option_pass() {
+    let text = "  - run: sudo apt-get update -o Acquire::Retries=3\n  - run: sudo apt-get install -y -o Acquire::Retries=3 xvfb\n";
+    assert_eq!(apt_retry_scan(text), (Vec::new(), 2), "B09-AC-2");
+    let one_line = "  - run: sudo apt-get -o Acquire::Retries=5 update && sudo apt-get -o Acquire::Retries=3 install -y xvfb\n";
+    assert_eq!(apt_retry_scan(one_line), (Vec::new(), 2), "B09-AC-2");
+}
+
+#[test]
+fn b09_ac2_fewer_than_three_retries_is_a_problem() {
+    let p = apt_retry_problems("  - run: sudo apt-get install -y -o Acquire::Retries=2 xvfb\n");
+    assert_eq!(p.len(), 1, "B09-AC-2: {p:?}");
+    assert!(p[0].contains("line 1"), "B09-AC-2: {p:?}");
+}
+
+#[test]
+fn b09_ac2_one_line_update_and_install_with_one_option_is_a_problem() {
+    let text = "  - run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get install -y xvfb\n";
+    let p = apt_retry_problems(text);
+    assert_eq!(p.len(), 1, "B09-AC-2: {p:?}");
+    assert!(p[0].contains("apt-get install") && p[0].contains("line 1"), "B09-AC-2: {p:?}");
+    let text = "  - run: sudo apt-get update && sudo apt-get -o Acquire::Retries=3 install -y xvfb\n";
+    let p = apt_retry_problems(text);
+    assert_eq!(p.len(), 1, "B09-AC-2: {p:?}");
+    assert!(p[0].contains("apt-get update"), "B09-AC-2: {p:?}");
+}
