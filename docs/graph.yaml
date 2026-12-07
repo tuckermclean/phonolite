@@ -74,7 +74,7 @@ nodes:
     name: numeric
     deps: []
     track: done
-    status: imported
+    status: pinned
     owns: ["src/num.rs"]
     summary: "Numeric helpers that keep std's float formatting and musl's libm out of the i486 build: plain decimals parsed and written (fixed decimals, ties away from zero), and ln, exp, pow, log10 and sin_cos by series."
   - id: F02
